@@ -62,6 +62,11 @@ FirstIcon("zeppelin", {
     "Interface\\Icons\\Ability_Vehicle_Zeppelin",
     "Interface\\Icons\\INV_Misc_Toy_Zeppelin",
 })
+ICON.airship = ICON.zeppelin
+FirstIcon("airship", {
+    "Interface\\Icons\\INV_AirshipMountGoblin",
+    "Interface\\Icons\\Achievement_Dungeon_HordeAirship",
+})
 AM.ICON = ICON
 local COMPASS = "Interface\\AddOns\\AndoMaps\\Media\\AndoMapsCompass" -- the round compass, gold rim and all
 local MINIMAP_ICON = "Interface\\AddOns\\AndoMaps\\Media\\AndoMapsMinimap" -- square, no rim: the minimap ring frames it

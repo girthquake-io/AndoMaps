@@ -10,7 +10,9 @@
 --   opts  : faction "A"/"H" (nil = both), zones {extra uiMapIDs this point sits on},
 --           noZone (never auto-walk-linked), area (isolated pocket inside a zone),
 --           taxi (flight map name, first part before the comma), bind {hearth names},
---           dest (group key for multi-entrance destinations), aliases, level, note
+--           dest (group key for multi-entrance destinations), aliases, level, note,
+--           world {continent, worldX, worldY}: exact spot (OpenMap's transport data);
+--           x/y are then only a fallback, worked out in game from the world spot
 -- Link:  L(a, b, kind, seconds, opts)   two-way unless opts.oneway
 --   seconds nil = walking time from the distance.
 
@@ -351,9 +353,18 @@ N("ah_zep",    "ah", ZEP, 57.91, 77.12, "Zephras Auction House")
 -- Boats, zeppelins, tram, portal (dock positions are estimates)
 ---------------------------------------------------------------------------
 N("dock_men_ther", "dock", WL,   5.00, 63.50, "Menethil Harbor docks (boat to Theramore)")
-N("dock_men_aub",  "dock", WL,   4.60, 57.00, "Menethil Harbor docks (boat to Auberdine)")
+N("dock_men_aub",  "dock", WL,   5.80, 56.20, "Menethil Harbor docks (boat to Southshore and Auberdine)", {world={0, -3709.5, -575.1}})
+N("dock_southshore","dock", HB,  50.70, 53.70, "Southshore docks", {world={0, -1102.6, -554.7}})
 N("dock_ther",     "dock", DWM, 71.60, 56.40, "Theramore docks")
-N("dock_aub_men",  "dock", DS,  32.40, 43.80, "Auberdine docks (boat to Menethil)")
+N("dock_aub_men",  "dock", DS,  32.30, 44.10, "Auberdine docks (boat to Menethil)", {world={1, 6406.2, 823.1}})
+N("dock_aub_sw",   "dock", DS,  30.50, 40.90, "Auberdine docks (boat to Stormwind)", {world={1, 6548.3, 942.2}})
+N("dock_sw",       "dock", SW,  21.80, 56.90, "Stormwind Harbor (boat to Auberdine)", {world={0, -8654.5, 1344.4}, aliases={"stormwind harbor","harbor"}})
+N("dock_steamwheedle","dock", TAN, 68.60, 23.00, "Steamwheedle Port (boat to Powderfuse Port)", {world={1, -6932.6, -4950.8}, aliases={"steamwheedle port"}})
+N("dock_powderfuse","dock", RVG, 80.55, 54.60, "Powderfuse Port (boat to Steamwheedle Port)", {world={0, -8232.3, -5800.8}, aliases={"powderfuse port","powderfuse"}})
+N("air_alterac",   "dock", ALT, 12.80, 51.20, "Alterac Mountains airship tower (to Zephras Isle)", {world={0, 544.8, 424.2}})
+N("air_mulgore",   "dock", MUL, 32.70, 35.20, "Mulgore airship tower (to Zephras Isle)", {world={1, -802.0, 366.5}})
+N("air_zep_alt",   "dock", ZEP, 50.00, 50.00, "Zephras Isle airship tower (to Alterac Mountains)", {world={2991, 1848.3, 569.1}})
+N("air_zep_mul",   "dock", ZEP, 50.00, 50.00, "Zephras Isle airship tower (to Mulgore)", {world={2991, 1952.5, 1019.1}})
 N("dock_aub_rut",  "dock", DS,  33.20, 40.00, "Auberdine docks (boat to Rut'theran)")
 N("dock_rut",      "dock", TEL, 55.00, 96.50, "Rut'theran Village docks", {area="rutheran"})
 N("dock_bb",       "dock", STV, 25.90, 73.10, "Booty Bay docks")
@@ -369,7 +380,14 @@ N("portal_rut",    "portal", TEL, 55.90, 89.60, "Portal to Darnassus (Rut'theran
 N("portal_darn",   "portal", DAR, 36.50, 50.00, "Portal to Rut'theran (Darnassus)")
 
 L("dock_men_ther", "dock_ther",    "boat", 260, {faction="A"})
-L("dock_men_aub",  "dock_aub_men", "boat", 260, {faction="A"})
+-- Forever's Menethil boat runs a loop: Menethil -> Southshore -> Auberdine -> Menethil.
+L("dock_men_aub",  "dock_southshore", "boat", 240, {oneway=true})
+L("dock_southshore","dock_aub_men", "boat", 240, {oneway=true})
+L("dock_aub_men",  "dock_men_aub", "boat", 260, {oneway=true})
+L("dock_sw",       "dock_aub_sw",  "boat", 240, {faction="A"})
+L("dock_steamwheedle","dock_powderfuse", "boat", 180)
+L("air_alterac",   "air_zep_alt",  "airship", 250)
+L("air_mulgore",   "air_zep_mul",  "airship", 220)
 L("dock_aub_rut",  "dock_rut",     "boat", 200, {faction="A"})
 L("dock_bb",       "dock_ratchet", "boat", 260)
 L("dock_fcoast",   "dock_feather", "boat", 100, {faction="A"})

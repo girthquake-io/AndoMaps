@@ -1,5 +1,14 @@
 # AndoMaps changelog
 
+## 2.2
+- **Forever's new boats and airships are used in routes:**
+  - Stormwind Harbor to Auberdine (Alliance), which with the Rut'theran boat makes Stormwind to Darnassus far quicker.
+  - The Menethil boat's new loop: Menethil Harbor to Southshore to Auberdine and back to Menethil.
+  - Steamwheedle Port (Tanaris) to Powderfuse Port (Riverglades).
+  - Airships to Zephras Isle from Alterac Mountains and from Mulgore.
+- These docks use the exact positions from OpenMap's Forever data.
+- Airship steps get their own icon.
+
 ## 2.19
 - The minimap button's icon sits dead centre in its gold ring, where Blizzard's own minimap buttons put theirs.
 

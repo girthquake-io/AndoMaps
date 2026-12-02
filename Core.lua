@@ -96,7 +96,16 @@ function AM.InitNetwork()
     local missing = 0
     for _, n in ipairs(AM.nodes) do
         AM.byId[n.id] = n
-        n.cont, n.wx, n.wy = AM.WorldPos(n.map, n.x / 100, n.y / 100)
+        if n.world then
+            -- Exact world spot; the zone x/y (for the arrow and map pin) follows from it.
+            n.cont, n.wx, n.wy = n.world[1], n.world[2], n.world[3]
+            local ok, _, pos = pcall(C_Map.GetMapPosFromWorldPos, n.cont, CreateVector2D(n.wx, n.wy), n.map)
+            if ok and pos and not issecret(pos.x) and pos.x > 0 and pos.x < 1 and pos.y > 0 and pos.y < 1 then
+                n.x, n.y = pos.x * 100, pos.y * 100
+            end
+        else
+            n.cont, n.wx, n.wy = AM.WorldPos(n.map, n.x / 100, n.y / 100)
+        end
         if not n.cont then missing = missing + 1 end
         if n.noZone then
             n.zones = {}
@@ -524,7 +533,7 @@ function AM.FindRoute(goal)
     return { legs = legs, total = dist[G], name = goal.name or G.name, goal = goal, start = S }
 end
 
-local VERB = { boat = "Take the boat to ", zeppelin = "Take the zeppelin to ", tram = "Ride the Deeprun Tram to ",
+local VERB = { boat = "Take the boat to ", zeppelin = "Take the zeppelin to ", airship = "Take the airship to ", tram = "Ride the Deeprun Tram to ",
                portal = "Step through the portal to " }
 
 function AM.LegText(leg, last)
@@ -542,8 +551,8 @@ function AM.LegText(leg, last)
     end
     if VERB[leg.kind] then
         local place = to.name:match("%((.-)%)")
-        if leg.kind == "boat" or leg.kind == "zeppelin" or not place then
-            place = to.name:gsub(" docks?.*", ""):gsub(" zeppelin tower", "")
+        if leg.kind == "boat" or leg.kind == "zeppelin" or leg.kind == "airship" or not place then
+            place = to.name:gsub(" docks?.*", ""):gsub(" zeppelin tower", ""):gsub(" airship tower.*", ""):gsub(" %(boat to .*%)", "")
         end
         return VERB[leg.kind] .. place
     end
@@ -806,7 +815,7 @@ function AM.OnStepChanged()
     end
 end
 
-local ARRIVE = { walk = 25, fly = 90, boat = 120, zeppelin = 120, tram = 120, portal = 60, hearth = 150, teleport = 150 }
+local ARRIVE = { walk = 25, fly = 90, boat = 120, zeppelin = 120, airship = 120, tram = 120, portal = 60, hearth = 150, teleport = 150 }
 
 -- Called a few times a second by the arrow frame. Advances steps as you arrive.
 function AM.Tick()
@@ -1004,7 +1013,7 @@ function AM.Slash(msg)
         return
     end
     if cmd == "icons" then
-        for _, k in ipairs({ "fly", "boat", "zeppelin" }) do
+        for _, k in ipairs({ "fly", "boat", "zeppelin", "airship" }) do
             local path = AM.ICON and AM.ICON[k] or "?"
             AM.Print("%s: |T%s:16|t %s", k, path, path:match("[^\\]+$") or path)
         end
