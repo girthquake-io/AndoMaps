@@ -109,6 +109,8 @@ N("fp_valormok",    "flight", AZ,  21.96, 49.62, "Valormok",             {factio
 N("fp_bloodvenom",  "flight", FW,  34.44, 53.96, "Bloodvenom Post",      {faction="H"})
 N("fp_everlook_h",  "flight", WS,  60.47, 36.30, "Everlook",             {faction="H"})
 N("fp_moonglade_h", "flight", MG,  32.09, 66.61, "Moonglade",            {faction="H"})
+N("fp_nighthaven_a","flight", MG,  44.30, 45.30, "Nighthaven",           {faction="A", class="DRUID", world={1, 7793.6, -2403.5}})
+N("fp_nighthaven_h","flight", MG,  44.30, 45.30, "Nighthaven",           {faction="H", class="DRUID", world={1, 7787.7, -2404.1}})
 N("fp_cenarion_h",  "flight", SIL, 48.68, 36.67, "Cenarion Hold",        {faction="H"})
 -- Kalimdor, both factions
 N("fp_ratchet",     "flight", BAR, 63.08, 37.16, "Ratchet")
@@ -312,6 +314,12 @@ AM.mageSpells = {
     { node = "mage_thunderbluff",city = "Thunder Bluff", teleport = 3566, portal = 11420 },
 }
 
+-- Other classes' teleports (spell known = used, like the mage ones).
+N("druid_moonglade", "mage", MG, 44.00, 45.00, "Nighthaven, Moonglade (Teleport: Moonglade)", {class="DRUID"})
+AM.classSpells = {
+    { class = "DRUID", node = "druid_moonglade", spell = 18960, city = "Moonglade" },
+}
+
 -- Engineering transporters (Gnomish: Ultrasafe Transporter; Goblin: Dimensional
 -- Ripper). Used when one is in your bags and usable. Arrival spots are estimates.
 N("eng_gadgetzan", "mage", TAN, 52.00, 28.00, "Gadgetzan (Ultrasafe Transporter)")
@@ -352,25 +360,25 @@ N("ah_zep",    "ah", ZEP, 57.91, 77.12, "Zephras Auction House")
 ---------------------------------------------------------------------------
 -- Boats, zeppelins, tram, portal (dock positions are estimates)
 ---------------------------------------------------------------------------
-N("dock_men_ther", "dock", WL,   5.00, 63.50, "Menethil Harbor docks (boat to Theramore)")
+N("dock_men_ther", "dock", WL,   5.00, 63.50, "Menethil Harbor docks (boat to Theramore)", {world={0, -3905.2, -585.8}})
 N("dock_men_aub",  "dock", WL,   5.80, 56.20, "Menethil Harbor docks (boat to Southshore and Auberdine)", {world={0, -3709.5, -575.1}})
-N("dock_southshore","dock", HB,  50.70, 53.70, "Southshore docks", {world={0, -1102.6, -554.7}})
-N("dock_ther",     "dock", DWM, 71.60, 56.40, "Theramore docks")
+N("dock_southshore","dock", HB,  50.60, 70.80, "Southshore docks", {world={0, -1102.6, -554.7}})
+N("dock_ther",     "dock", DWM, 71.60, 56.40, "Theramore docks", {world={1, -4016.4, -4740.6}})
 N("dock_aub_men",  "dock", DS,  32.30, 44.10, "Auberdine docks (boat to Menethil)", {world={1, 6406.2, 823.1}})
 N("dock_aub_sw",   "dock", DS,  30.50, 40.90, "Auberdine docks (boat to Stormwind)", {world={1, 6548.3, 942.2}})
 N("dock_sw",       "dock", SW,  21.80, 56.90, "Stormwind Harbor (boat to Auberdine)", {world={0, -8654.5, 1344.4}, aliases={"stormwind harbor","harbor"}})
 N("dock_steamwheedle","dock", TAN, 68.60, 23.00, "Steamwheedle Port (boat to Powderfuse Port)", {world={1, -6932.6, -4950.8}, aliases={"steamwheedle port"}})
 N("dock_powderfuse","dock", RVG, 80.55, 54.60, "Powderfuse Port (boat to Steamwheedle Port)", {world={0, -8232.3, -5800.8}, aliases={"powderfuse port","powderfuse"}})
 N("air_alterac",   "dock", ALT, 12.80, 51.20, "Alterac Mountains airship tower (to Zephras Isle)", {world={0, 544.8, 424.2}})
-N("air_mulgore",   "dock", MUL, 32.70, 35.20, "Mulgore airship tower (to Zephras Isle)", {world={1, -802.0, 366.5}})
-N("air_zep_alt",   "dock", ZEP, 50.00, 50.00, "Zephras Isle airship tower (to Alterac Mountains)", {world={2991, 1848.3, 569.1}})
-N("air_zep_mul",   "dock", ZEP, 50.00, 50.00, "Zephras Isle airship tower (to Mulgore)", {world={2991, 1952.5, 1019.1}})
-N("dock_aub_rut",  "dock", DS,  33.20, 40.00, "Auberdine docks (boat to Rut'theran)")
-N("dock_rut",      "dock", TEL, 55.00, 96.50, "Rut'theran Village docks", {area="rutheran"})
-N("dock_bb",       "dock", STV, 25.90, 73.10, "Booty Bay docks")
-N("dock_ratchet",  "dock", BAR, 63.70, 38.60, "Ratchet docks")
-N("dock_fcoast",   "dock", FER, 43.30, 42.80, "Forgotten Coast dock (boat to Feathermoon)")
-N("dock_feather",  "dock", FER, 31.00, 39.50, "Feathermoon Stronghold dock", {area="feathermoon"})
+N("air_mulgore",   "dock", MUL, 32.70, 15.50, "Mulgore airship tower (to Zephras Isle)", {world={1, -802.0, 366.5}})
+N("air_zep_alt",   "dock", ZEP, 65.81, 83.44, "Zephras Isle airship tower (to Alterac Mountains)", {world={2991, 1848.3, 569.1}})
+N("air_zep_mul",   "dock", ZEP, 57.92, 80.78, "Zephras Isle airship tower (to Mulgore)", {world={2991, 1952.5, 1019.1}})
+N("dock_aub_rut",  "dock", DS,  33.20, 40.00, "Auberdine docks (boat to Rut'theran)", {world={1, 6594.4, 759.8}})
+N("dock_rut",      "dock", TEL, 55.00, 96.50, "Rut'theran Village docks", {area="rutheran", world={1, 8532.0, 1023.7}})
+N("dock_bb",       "dock", STV, 25.90, 73.10, "Booty Bay docks", {world={0, -14277.7, 582.9}})
+N("dock_ratchet",  "dock", BAR, 63.70, 38.60, "Ratchet docks", {world={1, -1005.6, -3841.6}})
+N("dock_fcoast",   "dock", FER, 43.30, 42.80, "Forgotten Coast dock (boat to Feathermoon)", {world={1, -4347.8, 2444.4}})
+N("dock_feather",  "dock", FER, 31.00, 39.50, "Feathermoon Stronghold dock", {area="feathermoon", world={1, -4197.3, 3286.6}})
 N("zep_org",       "dock", DUR, 50.80, 13.60, "Orgrimmar zeppelin tower", {faction="H"})
 N("zep_uc",        "dock", TG,  60.80, 58.80, "Undercity zeppelin tower", {faction="H"})
 N("zep_gg",        "dock", STV, 31.40, 30.00, "Grom'gol zeppelin tower",  {faction="H"})

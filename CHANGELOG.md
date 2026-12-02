@@ -1,5 +1,10 @@
 # AndoMaps changelog
 
+## 2.3
+- **Druids:** Teleport: Moonglade is used in routes when it's quicker, and the druid-only Nighthaven flight masters are part of the flight network.
+- Every boat dock now uses its exact position from OpenMap's Forever data, and the Southshore, Mulgore and Zephras Isle docks have corrected map positions.
+- Checked against Forever's data: all boats, zeppelins, airships and mage teleports are covered.
+
 ## 2.21
 - The "get this flight path" popup has a new look in the style of the Dungeon Journal: a gold-bordered stone frame with a gryphon header and a parchment panel. It shows the trip time now and with the flight path, and how much quicker that is. It can be dragged, and Escape closes it.
 

@@ -135,7 +135,8 @@ function AM.InitNetwork()
 end
 
 local function FactionOK(f) return not f or f == AM.faction end
-local function Usable(n) return FactionOK(n.faction) end
+local function ClassOK(c) return not c or c == select(2, UnitClass("player")) end
+local function Usable(n) return FactionOK(n.faction) and ClassOK(n.class) end
 
 ---------------------------------------------------------------------------
 -- Speed, flights, hearthstone
@@ -367,8 +368,16 @@ function AM.ItemTeleports()
 end
 
 -- Whether the Teleports checkbox means anything for this character.
+local function ClassSpells()
+    local out = {}
+    for _, c in ipairs(AM.classSpells or {}) do
+        if ClassOK(c.class) and SpellKnown(c.spell) then out[#out + 1] = c end
+    end
+    return out
+end
+
 function AM.HasTeleports()
-    return AM.IsMage() or #AM.ItemTeleports() > 0
+    return AM.IsMage() or #AM.ItemTeleports() > 0 or #ClassSpells() > 0
 end
 
 -- Everything that can teleport you right now: mage teleports (or, failing
@@ -378,6 +387,13 @@ function AM.MageTeleports()
     local out = {}
     if not AM.db.useMage then return out end
     for _, t in ipairs(AM.ItemTeleports()) do out[#out + 1] = t end
+    for _, c in ipairs(ClassSpells()) do
+        local node = AM.byId[c.node]
+        if node and node.cont and SpellUsable(c.spell) then
+            out[#out + 1] = { node = node, spell = c.spell, wait = SpellCooldown(c.spell), city = c.city,
+                              name = AM.SpellName(c.spell), icon = AM.SpellIcon(c.spell) }
+        end
+    end
     if not AM.IsMage() or not AM.mageSpells then return out end
     for _, m in ipairs(AM.mageSpells) do
         local node = AM.byId[m.node]
