@@ -1,5 +1,8 @@
 # AndoMaps changelog
 
+## 2.21
+- The "get this flight path" popup has a new look in the style of the Dungeon Journal: a gold-bordered stone frame with a gryphon header and a parchment panel. It shows the trip time now and with the flight path, and how much quicker that is. It can be dragged, and Escape closes it.
+
 ## 2.2
 - **Forever's new boats and airships are used in routes:**
   - Stormwind Harbor to Auberdine (Alliance), which with the Rut'theran boat makes Stormwind to Darnassus far quicker.

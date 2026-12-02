@@ -486,38 +486,140 @@ end
 -- "Get this flight path?" popup: shown when a route would be noticeably
 -- quicker with a flight path you don't have yet.
 ---------------------------------------------------------------------------
-StaticPopupDialogs["ANDOMAPS_GET_FLIGHT_PATH"] = {
-    text = "|cffdcc280AndoMaps|r\n\n%s",
-    button1 = "Go get it",
-    button2 = "Not now",
-    button3 = "Don't ask again",
-    OnAccept = function(_, data)
-        local n = data and data.nodes[1]
+-- Styled after the Dungeon Journal: rock backdrop in the gold dialog border,
+-- a warm brown panel with a faint parchment wash, gold title.
+local tipFrame
+local function Backdrop(fr, bg, edge, edgeSize, inset)
+    fr:SetBackdrop({ bgFile = bg, edgeFile = edge, tile = true, tileSize = 16, edgeSize = edgeSize,
+        insets = { left = inset, right = inset, top = inset, bottom = inset } })
+end
+local function Parchment(fr, alpha)
+    local t = fr:CreateTexture(nil, "BACKGROUND", nil, -2)
+    t:SetPoint("TOPLEFT", 3, -3)
+    t:SetPoint("BOTTOMRIGHT", -3, 3)
+    t:SetTexture("Interface\\QuestFrame\\QuestBG")
+    t:SetVertexColor(1, 0.95, 0.84)
+    t:SetAlpha(alpha)
+    return t
+end
+
+local function BuildTipFrame()
+    local p = CreateFrame("Frame", "AndoMapsFlightTip", UIParent, "BackdropTemplate")
+    p:SetSize(380, 220)
+    p:SetPoint("CENTER", 0, 140)
+    p:SetFrameStrata("DIALOG")
+    p:SetClampedToScreen(true)
+    p:SetMovable(true)
+    p:EnableMouse(true)
+    p:RegisterForDrag("LeftButton")
+    p:SetScript("OnDragStart", p.StartMoving)
+    p:SetScript("OnDragStop", p.StopMovingOrSizing)
+    Backdrop(p, "Interface\\FrameGeneral\\UI-Background-Rock", "Interface\\DialogFrame\\UI-DialogBox-Border", 24, 6)
+    p:SetBackdropColor(0.045, 0.042, 0.037, 0.99)
+    tinsert(UISpecialFrames, "AndoMapsFlightTip")
+
+    -- Header strip
+    local top = p:CreateTexture(nil, "BACKGROUND")
+    top:SetColorTexture(0.14, 0.10, 0.055, 0.96)
+    top:SetPoint("TOPLEFT", 12, -10)
+    top:SetPoint("TOPRIGHT", -12, -10)
+    top:SetHeight(38)
+    local line = p:CreateTexture(nil, "ARTWORK")
+    line:SetColorTexture(0.68, 0.52, 0.20, 0.65)
+    line:SetPoint("BOTTOMLEFT", top, "BOTTOMLEFT")
+    line:SetPoint("BOTTOMRIGHT", top, "BOTTOMRIGHT")
+    line:SetHeight(1)
+
+    p.icon = p:CreateTexture(nil, "ARTWORK")
+    p.icon:SetSize(28, 28)
+    p.icon:SetPoint("LEFT", top, "LEFT", 8, 0)
+    p.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    p.title = Text(p, "GameFontNormalLarge")
+    p.title:SetPoint("LEFT", p.icon, "RIGHT", 9, 0)
+    p.title:SetTextColor(1, 0.82, 0.27)
+    p.title:SetText("Get this flight path?")
+    local close = CreateFrame("Button", nil, p, "UIPanelCloseButton")
+    close:SetPoint("TOPRIGHT", -6, -6)
+
+    -- Content panel
+    local c = CreateFrame("Frame", nil, p, "BackdropTemplate")
+    c:SetPoint("TOPLEFT", top, "BOTTOMLEFT", 0, -8)
+    c:SetPoint("TOPRIGHT", top, "BOTTOMRIGHT", 0, -8)
+    Backdrop(c, "Interface\\Buttons\\WHITE8X8", "Interface\\Tooltips\\UI-Tooltip-Border", 14, 4)
+    c:SetBackdropColor(0.17, 0.12, 0.07, 0.96)
+    c:SetBackdropBorderColor(0.47, 0.34, 0.16, 1)
+    Parchment(c, 0.18)
+    p.content = c
+
+    p.body = Text(c, "GameFontHighlight")
+    p.body:SetPoint("TOPLEFT", 14, -12)
+    p.body:SetPoint("TOPRIGHT", -14, -12)
+    p.body:SetJustifyH("LEFT")
+    p.body:SetSpacing(3)
+    p.body:SetTextColor(0.93, 0.87, 0.74)
+
+    -- Before / after times
+    p.times = Text(c, "GameFontHighlight")
+    p.times:SetPoint("TOPLEFT", p.body, "BOTTOMLEFT", 0, -10)
+    p.times:SetPoint("TOPRIGHT", p.body, "BOTTOMRIGHT", 0, -10)
+    p.times:SetJustifyH("LEFT")
+    p.times:SetSpacing(3)
+
+    -- Buttons
+    local function Btn(label, w)
+        local b = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
+        b:SetSize(w, 24)
+        b:SetText(label)
+        return b
+    end
+    p.go = Btn("Go get it", 110)
+    p.later = Btn("Not now", 90)
+    p.never = Btn("Don't ask again", 130)
+    p.later:SetPoint("BOTTOM", 0, 16)
+    p.go:SetPoint("RIGHT", p.later, "LEFT", -6, 0)
+    p.never:SetPoint("LEFT", p.later, "RIGHT", 6, 0)
+    c:SetPoint("BOTTOM", p.later, "TOP", 0, 10)
+
+    p.go:SetScript("OnClick", function()
+        local n = p.tip and p.tip.nodes[1]
+        p:Hide()
         if not n then return end
         AM.RouteTo({ label = n.name, kind = "flight", nodes = { n } })
         if f:IsShown() then UI.Refresh() end
-    end,
-    OnAlt = function(_, data)
-        if not data then return end
+    end)
+    p.later:SetScript("OnClick", function() p:Hide() end)
+    p.never:SetScript("OnClick", function()
+        local tip = p.tip
+        p:Hide()
+        if not tip then return end
         AM.db.fpIgnore = AM.db.fpIgnore or {}
-        for _, n in ipairs(data.nodes) do AM.db.fpIgnore[n.id] = true end
-        AM.Print("Won't suggest %s again. /am fptips reset brings these suggestions back.", data.names)
-    end,
-    timeout = 0,
-    whileDead = false,
-    hideOnEscape = true,
-    preferredIndex = 3,
-}
+        for _, n in ipairs(tip.nodes) do AM.db.fpIgnore[n.id] = true end
+        AM.Print("Won't suggest %s again. /am fptips reset brings these suggestions back.", tip.names)
+    end)
+    p:SetScript("OnShow", function() PlaySound(SOUNDKIT and SOUNDKIT.IG_MAINMENU_OPEN or 850) end)
+    p:Hide()
+    return p
+end
+
+local function Hex(c) return format("|cff%02x%02x%02x", c[1] * 255, c[2] * 255, c[3] * 255) end
 
 function AM.ShowFlightTip(r)
-    if not StaticPopup_Show then return false end
-    local tip = r.tip
-    local text = format("You don't have the %s flight path%s yet.\n\nWith %s, this trip would take %s instead of %s.\n\nDo you want to go get %s now so your next trips are faster?",
-        tip.names, #tip.nodes == 1 and "" or "s", #tip.nodes == 1 and "it" or "them",
-        AM.FormatTime(tip.total), AM.FormatTime(r.total), #tip.nodes == 1 and "it" or "them")
-    local dialog = StaticPopup_Show("ANDOMAPS_GET_FLIGHT_PATH", text)
-    if not dialog then return false end
-    dialog.data = tip
+    tipFrame = tipFrame or BuildTipFrame()
+    local tip, p = r.tip, tipFrame
+    local one = #tip.nodes == 1
+    p.tip = tip
+    p.icon:SetTexture(ICON.fly)
+    p.title:SetText(one and "Get this flight path?" or "Get these flight paths?")
+    p.body:SetText(format("You don't have %s%s|r yet. Picking %s up makes this trip, and trips like it, quicker from now on.",
+        Hex({ 1, 0.82, 0.27 }), tip.names, one and "it" or "them"))
+    p.times:SetText(format("%sThis trip now:|r  %s\\n%sWith %s:|r  %s   %s(%s quicker)|r",
+        Hex(GREY), AM.FormatTime(r.total),
+        Hex(GREY), one and "it" or "them", AM.FormatTime(tip.total),
+        Hex(SAGE), AM.FormatTime(tip.saved or (r.total - tip.total))))
+    -- Fit the height to the text.
+    local h = 12 + p.body:GetStringHeight() + 10 + p.times:GetStringHeight() + 14
+    p:SetHeight(10 + 38 + 8 + h + 10 + 24 + 16)
+    p:Show()
     return true
 end
 
