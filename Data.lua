@@ -303,6 +303,9 @@ N("mage_darnassus", "mage", DAR, 40.60, 82.13, "Darnassus (Temple Gardens)",    
 N("mage_orgrimmar", "mage", ORG, 38.68, 85.41, "Orgrimmar (Cleft of Shadow)",       {faction="H"})
 N("mage_undercity", "mage", UC,  84.19, 15.58, "Undercity (Magic Quarter)",         {faction="H"})
 N("mage_thunderbluff","mage", TB, 22.50, 16.91, "Thunder Bluff (Spirit Rise)",      {faction="H"})
+-- Forever's Teleport: Dalaran (Alliance, level 50). Landing spot not confirmed:
+-- set to Dalaran's main door (the City of Dalaran entrance) until checked.
+N("mage_dalaran",   "mage", ALT,  8.50, 59.30, "Dalaran (main door)",              {faction="A"})
 
 -- teleport = self only; portal = opens a portal for the group (needs Rune of Portals)
 AM.mageSpells = {
@@ -312,6 +315,7 @@ AM.mageSpells = {
     { node = "mage_orgrimmar",   city = "Orgrimmar",     teleport = 3567, portal = 11417 },
     { node = "mage_undercity",   city = "Undercity",     teleport = 3563, portal = 11418 },
     { node = "mage_thunderbluff",city = "Thunder Bluff", teleport = 3566, portal = 11420 },
+    { node = "mage_dalaran",     city = "Dalaran",       teleport = 1297659 }, -- no portal version
 }
 
 -- Other classes' teleports (spell known = used, like the mage ones).

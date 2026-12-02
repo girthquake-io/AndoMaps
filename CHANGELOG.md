@@ -1,5 +1,8 @@
 # AndoMaps changelog
 
+## 2.31
+- **Mages:** Forever's Teleport: Dalaran (Alliance, level 50) is used in routes. It's set to land at Dalaran's main door until the exact spot is checked.
+
 ## 2.3
 - **Druids:** Teleport: Moonglade is used in routes when it's quicker, and the druid-only Nighthaven flight masters are part of the flight network.
 - Every boat dock now uses its exact position from OpenMap's Forever data, and the Southshore, Mulgore and Zephras Isle docks have corrected map positions.
