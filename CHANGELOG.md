@@ -1,5 +1,8 @@
 # AndoMaps changelog
 
+## 2.42
+- The flight path popup's buttons match the new journal-style buttons.
+
 ## 2.41
 - Closer to the Dungeon Journal look:
   - Flat dark buttons with bronze edges and gold text instead of red ones.

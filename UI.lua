@@ -658,12 +658,7 @@ local function BuildTipFrame()
     p.times:SetSpacing(3)
 
     -- Buttons
-    local function Btn(label, w)
-        local b = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
-        b:SetSize(w, 24)
-        b:SetText(label)
-        return b
-    end
+    local function Btn(label, w) return Button(p, label, w, 24) end
     p.go = Btn("Go get it", 110)
     p.later = Btn("Not now", 90)
     p.never = Btn("Don't ask again", 130)
