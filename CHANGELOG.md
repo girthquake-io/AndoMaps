@@ -1,5 +1,12 @@
 # AndoMaps changelog
 
+## 2.41
+- Closer to the Dungeon Journal look:
+  - Flat dark buttons with bronze edges and gold text instead of red ones.
+  - A dark search box with a magnifier.
+  - A centred title and a gold divider line.
+  - Each step in the list is its own framed bar, and the current step is edged in gold.
+
 ## 2.4
 - **New look in the style of the Dungeon Journal:** the AndoMaps window now has the stone background and gold border, a title bar with the compass and a gold title, and a brown parchment panel behind the route list. The search suggestions match it.
 - `/am fptips test` shows the "get this flight path" popup, so you can see it without needing a route that triggers it.
