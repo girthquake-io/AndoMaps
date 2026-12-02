@@ -1,5 +1,9 @@
 # AndoMaps changelog
 
+## 2.4
+- **New look in the style of the Dungeon Journal:** the AndoMaps window now has the stone background and gold border, a title bar with the compass and a gold title, and a brown parchment panel behind the route list. The search suggestions match it.
+- `/am fptips test` shows the "get this flight path" popup, so you can see it without needing a route that triggers it.
+
 ## 2.31
 - **Mages:** Forever's Teleport: Dalaran (Alliance, level 50) is used in routes. It's set to land at Dalaran's main door until the exact spot is checked.
 

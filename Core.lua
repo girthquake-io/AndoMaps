@@ -1000,7 +1000,7 @@ function AM.Slash(msg)
         AM.Print("/am - open the window. /am <place or dungeon> - route there. /am 45 60 [zone] - route to coordinates.")
         AM.Print("/am pin - route to your map pin. Alt+click the world map - route to that spot.")
         AM.Print("/am bank | /am ah - route to the nearest bank or auction house.")
-        AM.Print("/am missing - flight paths you haven't got. /am fptips - toggle the 'get this flight path' tips.")
+        AM.Print("/am missing - flight paths you haven't got. /am fptips - toggle the 'get this flight path' tips (fptips test shows one).")
         AM.Print("/am next | prev | clear | steps | recalc | arrow | minimap | known | forget")
         return
     end
@@ -1042,6 +1042,11 @@ function AM.Slash(msg)
         local names = {}
         for i, n in ipairs(list) do names[i] = n.name .. " (" .. AM.ZoneName(n.map) .. ")" end
         AM.Print("%d flight path%s still to get: %s", #list, #list == 1 and "" or "s", table.concat(names, ", "))
+        return
+    end
+    if cmd == "fptips test" then
+        -- Preview the popup with a made-up example (nothing to route to).
+        AM.ShowFlightTip({ total = 754, tip = { nodes = {}, names = "Thorium Point", total = 412, saved = 342 } })
         return
     end
     if cmd == "fptips reset" then

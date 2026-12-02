@@ -86,6 +86,53 @@ local function Text(parent, template, size)
     return fs
 end
 
+-- Dungeon Journal look: rock backdrop in the gold dialog border, warm brown
+-- panels with bronze edges and a faint parchment wash, gold titles.
+local function Backdrop(fr, bg, edge, edgeSize, inset)
+    fr:SetBackdrop({ bgFile = bg, edgeFile = edge, tile = true, tileSize = 16, edgeSize = edgeSize,
+        insets = { left = inset, right = inset, top = inset, bottom = inset } })
+end
+local function Parchment(fr, alpha)
+    local t = fr:CreateTexture(nil, "BACKGROUND", nil, -2)
+    t:SetPoint("TOPLEFT", 3, -3)
+    t:SetPoint("BOTTOMRIGHT", -3, 3)
+    t:SetTexture("Interface\\QuestFrame\\QuestBG")
+    t:SetVertexColor(1, 0.95, 0.84)
+    t:SetAlpha(alpha)
+    return t
+end
+
+local ROCK, DIALOG_EDGE = "Interface\\FrameGeneral\\UI-Background-Rock", "Interface\\DialogFrame\\UI-DialogBox-Border"
+local WHITE, TIP_EDGE = "Interface\\Buttons\\WHITE8X8", "Interface\\Tooltips\\UI-Tooltip-Border"
+local TITLE_GOLD = { 1, 0.82, 0.27 }
+
+local function JournalFrame(fr)
+    Backdrop(fr, ROCK, DIALOG_EDGE, 24, 6)
+    fr:SetBackdropColor(0.045, 0.042, 0.037, 0.99)
+end
+
+local function JournalPanel(fr, alpha)
+    Backdrop(fr, WHITE, TIP_EDGE, 14, 4)
+    fr:SetBackdropColor(0.17, 0.12, 0.07, alpha or 0.96)
+    fr:SetBackdropBorderColor(0.47, 0.34, 0.16, 1)
+    Parchment(fr, 0.18)
+end
+
+-- Dark title strip with a thin gold line under it.
+local function TitleStrip(fr, height)
+    local top = fr:CreateTexture(nil, "BACKGROUND")
+    top:SetColorTexture(0.14, 0.10, 0.055, 0.96)
+    top:SetPoint("TOPLEFT", 12, -10)
+    top:SetPoint("TOPRIGHT", -12, -10)
+    top:SetHeight(height)
+    local line = fr:CreateTexture(nil, "ARTWORK")
+    line:SetColorTexture(0.68, 0.52, 0.20, 0.65)
+    line:SetPoint("BOTTOMLEFT", top, "BOTTOMLEFT")
+    line:SetPoint("BOTTOMRIGHT", top, "BOTTOMRIGHT")
+    line:SetHeight(1)
+    return top
+end
+
 local function Button(parent, label, w, h)
     local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
     b:SetSize(w, h or 22)
@@ -96,7 +143,8 @@ end
 ---------------------------------------------------------------------------
 -- Main window
 ---------------------------------------------------------------------------
-local f = CreateFrame("Frame", "AndoMapsFrame", UIParent, "BasicFrameTemplateWithInset")
+local f = CreateFrame("Frame", "AndoMapsFrame", UIParent, "BackdropTemplate")
+JournalFrame(f)
 f:SetSize(390, 500)
 f:SetPoint("CENTER")
 f:SetFrameStrata("MEDIUM")   -- same layer as bags and character windows
@@ -165,14 +213,22 @@ layering:SetScript("OnEvent", function()
 end)
 UI.frame = f
 
-local title = Text(f, "GameFontHighlight")
-title:SetPoint("TOP", 0, -6)
+local titleStrip = TitleStrip(f, 26)
+local titleIcon = f:CreateTexture(nil, "ARTWORK")
+titleIcon:SetSize(20, 20)
+titleIcon:SetPoint("LEFT", titleStrip, "LEFT", 6, 0)
+titleIcon:SetTexture("Interface\\AddOns\\AndoMaps\\Media\\AndoMapsCompass")
+local title = Text(f, "GameFontNormalLarge")
+title:SetPoint("LEFT", titleIcon, "RIGHT", 7, 0)
+title:SetTextColor(unpack(TITLE_GOLD))
 title:SetText("AndoMaps")
+local closeBtn = CreateFrame("Button", nil, f, "UIPanelCloseButton")
+closeBtn:SetPoint("TOPRIGHT", -5, -5)
 
 local input = CreateFrame("EditBox", "AndoMapsInput", f, "InputBoxTemplate")
 input:SetHeight(22)
-input:SetPoint("TOPLEFT", 22, -38)
-input:SetPoint("TOPRIGHT", f, "TOPRIGHT", -98, -38)
+input:SetPoint("TOPLEFT", 24, -46)
+input:SetPoint("TOPRIGHT", f, "TOPRIGHT", -98, -46)
 input:SetAutoFocus(false)
 input:SetMaxLetters(60)
 local placeholder = Text(input, "GameFontDisable")
@@ -183,7 +239,7 @@ local go = Button(f, "Go", 70)
 go:SetPoint("LEFT", input, "RIGHT", 8, 0)
 
 local dungeonsBtn = Button(f, "Dungeons", 80)
-dungeonsBtn:SetPoint("TOPLEFT", 16, -66)
+dungeonsBtn:SetPoint("TOPLEFT", 16, -74)
 local raidsBtn = Button(f, "Raids", 60)
 raidsBtn:SetPoint("LEFT", dungeonsBtn, "RIGHT", 6, 0)
 local bankBtn = Button(f, "Bank", 54)
@@ -194,15 +250,24 @@ local pinBtn = Button(f, "Map pin", 72)
 pinBtn:SetPoint("LEFT", ahBtn, "RIGHT", 6, 0)
 local recalcBtn = Button(f, "Recalculate", 90) -- placed by Prev/Next below
 
-local header = Text(f, "GameFontNormal")
-header:SetPoint("TOPLEFT", 18, -98)
-header:SetPoint("RIGHT", -18, 0)
-header:SetJustifyH("LEFT")
 
 -- Route / dungeon list
+-- Brown parchment panel behind the header and the list.
+local listPanel = CreateFrame("Frame", nil, f, "BackdropTemplate")
+listPanel:SetPoint("TOPLEFT", 12, -100)
+listPanel:SetPoint("BOTTOMRIGHT", -12, 126)
+JournalPanel(listPanel)
+listPanel:SetFrameLevel(f:GetFrameLevel() + 1)
+local header = Text(listPanel, "GameFontNormal")
+header:SetPoint("TOPLEFT", 8, -8)
+header:SetPoint("RIGHT", -8, 0)
+header:SetJustifyH("LEFT")
+header:SetTextColor(unpack(TITLE_GOLD))
+
 local scroll = CreateFrame("ScrollFrame", "AndoMapsScroll", f, "UIPanelScrollFrameTemplate")
-scroll:SetPoint("TOPLEFT", 12, -116)
-scroll:SetPoint("BOTTOMRIGHT", -32, 128)
+scroll:SetPoint("TOPLEFT", 16, -124)
+scroll:SetPoint("BOTTOMRIGHT", -36, 130)
+scroll:SetFrameLevel(listPanel:GetFrameLevel() + 2)
 local child = CreateFrame("Frame", nil, scroll)
 child:SetSize(scroll:GetWidth() > 0 and scroll:GetWidth() or 340, 10)
 scroll:SetScrollChild(child)
@@ -320,10 +385,7 @@ local suggest = CreateFrame("Frame", nil, f, "BackdropTemplate")
 suggest:SetPoint("TOPLEFT", input, "BOTTOMLEFT", -8, -2)
 suggest:SetPoint("TOPRIGHT", go, "BOTTOMRIGHT", 4, -2)
 suggest:SetFrameStrata("FULLSCREEN_DIALOG")
-suggest:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
-                      edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 14,
-                      insets = { left = 3, right = 3, top = 3, bottom = 3 } })
-suggest:SetBackdropColor(0.06, 0.06, 0.07, 0.96)
+JournalPanel(suggest, 0.99)
 suggest:Hide()
 
 local sButtons, sItems, sSel = {}, {}, 1
@@ -489,19 +551,6 @@ end
 -- Styled after the Dungeon Journal: rock backdrop in the gold dialog border,
 -- a warm brown panel with a faint parchment wash, gold title.
 local tipFrame
-local function Backdrop(fr, bg, edge, edgeSize, inset)
-    fr:SetBackdrop({ bgFile = bg, edgeFile = edge, tile = true, tileSize = 16, edgeSize = edgeSize,
-        insets = { left = inset, right = inset, top = inset, bottom = inset } })
-end
-local function Parchment(fr, alpha)
-    local t = fr:CreateTexture(nil, "BACKGROUND", nil, -2)
-    t:SetPoint("TOPLEFT", 3, -3)
-    t:SetPoint("BOTTOMRIGHT", -3, 3)
-    t:SetTexture("Interface\\QuestFrame\\QuestBG")
-    t:SetVertexColor(1, 0.95, 0.84)
-    t:SetAlpha(alpha)
-    return t
-end
 
 local function BuildTipFrame()
     local p = CreateFrame("Frame", "AndoMapsFlightTip", UIParent, "BackdropTemplate")
@@ -514,8 +563,7 @@ local function BuildTipFrame()
     p:RegisterForDrag("LeftButton")
     p:SetScript("OnDragStart", p.StartMoving)
     p:SetScript("OnDragStop", p.StopMovingOrSizing)
-    Backdrop(p, "Interface\\FrameGeneral\\UI-Background-Rock", "Interface\\DialogFrame\\UI-DialogBox-Border", 24, 6)
-    p:SetBackdropColor(0.045, 0.042, 0.037, 0.99)
+    JournalFrame(p)
     tinsert(UISpecialFrames, "AndoMapsFlightTip")
 
     -- Header strip
@@ -545,10 +593,7 @@ local function BuildTipFrame()
     local c = CreateFrame("Frame", nil, p, "BackdropTemplate")
     c:SetPoint("TOPLEFT", top, "BOTTOMLEFT", 0, -8)
     c:SetPoint("TOPRIGHT", top, "BOTTOMRIGHT", 0, -8)
-    Backdrop(c, "Interface\\Buttons\\WHITE8X8", "Interface\\Tooltips\\UI-Tooltip-Border", 14, 4)
-    c:SetBackdropColor(0.17, 0.12, 0.07, 0.96)
-    c:SetBackdropBorderColor(0.47, 0.34, 0.16, 1)
-    Parchment(c, 0.18)
+    JournalPanel(c)
     p.content = c
 
     p.body = Text(c, "GameFontHighlight")
@@ -645,7 +690,7 @@ function UI.Refresh()
     if UI.mode == "dungeons" or UI.mode == "raids" then
         local raids = UI.mode == "raids"
         header:SetText(raids and "Raids" or "Dungeons")
-        header:SetTextColor(unpack(GOLD))
+        header:SetTextColor(unpack(TITLE_GOLD))
         local list = AM.Dungeons(raids and "raid" or "dungeon")
         for i, d in ipairs(list) do
             local r = Row(i)
@@ -679,7 +724,7 @@ function UI.Refresh()
     end
 
     header:SetText(format("To %s - %s", route.name, AM.FormatTime(AM.RemainingTime())))
-    header:SetTextColor(unpack(GOLD))
+    header:SetTextColor(unpack(TITLE_GOLD))
     for i, leg in ipairs(route.legs) do
         local r = Row(i)
         r.icon:SetTexture(LegIcon(leg))
