@@ -1,5 +1,8 @@
 # AndoMaps changelog
 
+## 2.43
+- Listed under an "Ando's AddOns" header in the AddOns list.
+
 ## 2.42
 - The flight path popup's buttons match the new journal-style buttons.
 
