@@ -1,5 +1,9 @@
 # AndoMaps changelog
 
+## 2.44
+- Routes now work from inside dungeons and raids. The game hides your position there, so AndoMaps plans from the instance's entrance. The first step tells you to leave by the entrance, and the arrow picks up as soon as you're outside.
+- If the route starts with your hearthstone or a teleport, there's no need to walk out first, so that step is skipped.
+
 ## 2.43
 - Listed under an "Ando's AddOns" header in the AddOns list.
 

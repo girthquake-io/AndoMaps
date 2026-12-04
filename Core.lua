@@ -422,10 +422,67 @@ local function InferArea(p, zone)
     if best and best.area and bd < 600 then return best.area end
 end
 
+---------------------------------------------------------------------------
+-- Inside a dungeon or raid the game hides your position, so routes start at
+-- the instance's entrance and the first step is to walk out of it.
+---------------------------------------------------------------------------
+local INSTANCE_IDS = { [389] = "d_rfc", [43] = "d_wc", [36] = "d_vc", [33] = "d_sfk", [48] = "d_bfd",
+    [34] = "d_stocks", [90] = "d_gnomer", [47] = "d_rfk", [189] = "d_sm", [129] = "d_rfd", [70] = "d_ulda",
+    [209] = "d_zf", [349] = "d_mara", [109] = "d_st", [429] = "d_dm", [289] = "d_scholo", [329] = "d_strat",
+    [230] = "d_brd", [229] = "d_lbrs", [409] = "r_mc", [469] = "r_bwl", [249] = "r_ony", [309] = "r_zg",
+    [509] = "r_aq20", [531] = "r_aq40", [533] = "r_naxx" }
+
+local function Norm(s)
+    s = lower(s or ""):gsub("%s*%(.-%)", ""):gsub("^the ", "")
+    return (s:gsub("[^%w]", ""))
+end
+
+-- The entrance node of the instance you're in, or nil when you're not in one we know.
+function AM.InstanceEntrance()
+    if not (IsInInstance and IsInInstance()) or not GetInstanceInfo then return end
+    local name, itype, _, _, _, _, _, iid = GetInstanceInfo()
+    if itype ~= "party" and itype ~= "raid" and itype ~= "scenario" then return end
+    if issecret(name) then name = nil end
+    local key, loose = name and Norm(name)
+    if key and key ~= "" then
+        for _, n in ipairs(AM.nodes) do
+            if (n.kind == "dungeon" or n.kind == "raid") and n.cont then
+                if Norm(n.name) == key then return n, name end
+                for _, a in ipairs(n.aliases or {}) do
+                    if Norm(a) == key then loose = loose or n end
+                end
+            end
+        end
+    end
+    if loose then return loose, name end
+    local id = iid and not issecret(iid) and INSTANCE_IDS[iid]
+    if id and AM.byId[id] and AM.byId[id].cont then return AM.byId[id], name or AM.byId[id].name end
+    if key and #key >= 5 then
+        for _, n in ipairs(AM.nodes) do
+            if (n.kind == "dungeon" or n.kind == "raid") and n.cont then
+                local k = Norm(n.name)
+                if k:find(key, 1, true) or key:find(k, 1, true) then return n, name end
+            end
+        end
+    end
+end
+
 -- goal: { nodes = {...}, name = "..."} or { pos = {map,x,y}, name = "..." } or { zone = id, name = "..." }
 function AM.FindRoute(goal)
-    local p = AM.PlayerPos()
-    if not p then return nil, "Can't read your position here (instances and some indoor spots hide it)." end
+    local p, inside, insideName = AM.PlayerPos(), nil, nil
+    if not p then
+        inside, insideName = AM.InstanceEntrance()
+        if not inside then return nil, "Can't read your position here (some indoor spots and unknown instances hide it)." end
+        if goal.nodes then
+            for _, n in ipairs(goal.nodes) do
+                if n == inside or (n.dest and n.dest == inside.dest) then
+                    return nil, "You're already inside " .. inside.name .. "."
+                end
+            end
+        end
+        p = { map = inside.map, x = inside.x, y = inside.y, cont = inside.cont, wx = inside.wx, wy = inside.wy,
+              zone = AM.ResolveZone(inside.map) }
+    end
     local speed = AM.GroundSpeed()
     local function walk(d) return d * WALK_FACTOR / speed end
 
@@ -546,6 +603,14 @@ function AM.FindRoute(goal)
     -- Merge back-to-back walks that stay inside one zone with no named stop in between? Keep them:
     -- each border is a useful waypoint.
     for _, leg in ipairs(legs) do leg.text = AM.LegText(leg, legs[#legs] == leg) end
+    if inside then
+        S.name = inside.name .. " entrance"
+        table.insert(legs, 1, { from = S, to = S, kind = "exit", cost = 0,
+            text = "Leave " .. (insideName or inside.name) .. " by the entrance" })
+        -- Hearth and teleports work from inside, so skip the walk out when the route starts with one.
+        local first = legs[2]
+        if first and (first.kind == "hearth" or first.kind == "teleport") then table.remove(legs, 1) end
+    end
     return { legs = legs, total = dist[G], name = goal.name or G.name, goal = goal, start = S }
 end
 
@@ -839,6 +904,8 @@ function AM.Tick()
     local p = AM.PlayerPos()
     if not p then return end
     local legs = AM.route.legs
+    -- Your position is back, so you're out of the instance: on to the next step.
+    if legs[AM.step] and legs[AM.step].kind == "exit" and AM.step < #legs then AM.SetStep(AM.step + 1); return end
     for i = #legs, AM.step, -1 do
         local t = legs[i].to
         local d = Dist(p, t)
@@ -881,7 +948,7 @@ function AM.Bearing()
     local leg = AM.CurrentLeg()
     if not leg then return end
     local p = AM.PlayerPos()
-    if not p then return nil, nil, "no position" end
+    if not p then return nil, nil, (IsInInstance and IsInInstance()) and "inside" or "no position" end
     local t = leg.to
     local d = Dist(p, t)
     if not d then return nil, nil, "other continent" end

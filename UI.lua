@@ -18,6 +18,7 @@ local ICON = {
     portal = "Interface\\Icons\\Spell_Arcane_PortalDarnassus",
     dungeon = "Interface\\Icons\\INV_Misc_Key_03",
     raid = "Interface\\Icons\\INV_Misc_Head_Dragon_01",
+    exit = "Interface\\Icons\\INV_Misc_Key_03",
     zone = "Interface\\Icons\\INV_Misc_Map_01",
     point = "Interface\\Icons\\INV_Misc_Map_01",
     bank = "Interface\\Icons\\INV_Misc_Bag_10",
@@ -929,7 +930,7 @@ A:SetScript("OnUpdate", function(self, elapsed)
         if d then
             self.sub:SetText(format("%d yd - step %d/%d - %s left", floor(d), i, n, remaining))
         else
-            self.sub:SetText(format("%s - step %d/%d", why == "other continent" and "On another continent" or "Position unavailable", i, n))
+            self.sub:SetText(format("%s - step %d/%d", why == "other continent" and "On another continent" or why == "inside" and "Inside an instance" or "Position unavailable", i, n))
         end
     end
     if refreshAcc > 1 then
