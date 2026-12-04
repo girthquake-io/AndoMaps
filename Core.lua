@@ -825,12 +825,17 @@ function AM.MissingFlights()
     return out
 end
 
-function AM.RouteTo(d)
+-- quiet: an automatic recalculation; keeps the old route if this one fails and says nothing.
+function AM.RouteTo(d, quiet)
     local goal = d.goal or GoalFor(d)
     local r, err = AM.FindRoute(goal)
-    if not r then AM.Print(err); AM.Fire("error"); return nil, err end
+    if not r then
+        if quiet then return nil, err end
+        AM.Print(err); AM.Fire("error"); return nil, err
+    end
     AM.route, AM.step = r, 1
     AM.dest = d
+    if quiet then AM.OnStepChanged(); AM.Fire("route"); return r end
     AM.Print("Route to %s: %s, %d step%s.", r.name, AM.FormatTime(r.total), #r.legs, #r.legs == 1 and "" or "s")
     r.tip = AM.FlightTip(r, goal)
     if r.tip then
@@ -850,6 +855,21 @@ end
 
 function AM.Recalculate()
     if AM.dest then return AM.RouteTo(AM.dest) end
+end
+
+-- Entering a new zone or area while walking: plan again from here, so the
+-- arrow never keeps pointing at a waypoint you went past or around.
+local lastAuto = 0
+function AM.AutoRecalculate()
+    if not AM.route or not AM.dest then return end
+    if UnitOnTaxi and UnitOnTaxi("player") then return end
+    local leg = AM.CurrentLeg()
+    if not leg or (leg.kind ~= "walk" and leg.kind ~= "exit") then return end
+    if not AM.PlayerPos() then return end
+    local now = GetTime()
+    if now - lastAuto < 5 then return end
+    lastAuto = now
+    AM.RouteTo(AM.dest, true)
 end
 
 function AM.Clear()
@@ -1166,6 +1186,8 @@ ev:RegisterEvent("PLAYER_LOGIN")
 ev:RegisterEvent("TAXIMAP_OPENED")
 ev:RegisterEvent("HEARTHSTONE_BOUND")
 ev:RegisterEvent("GOSSIP_SHOW")
+ev:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+ev:RegisterEvent("ZONE_CHANGED")
 ev:SetScript("OnEvent", function(_, event, arg1)
     if event == "ADDON_LOADED" and arg1 == ADDON then
         AndoMapsDB = AndoMapsDB or {}
@@ -1187,6 +1209,8 @@ ev:SetScript("OnEvent", function(_, event, arg1)
         AM.AutoFly()
     elseif event == "GOSSIP_SHOW" then
         AM.AutoGossipTaxi()
+    elseif event == "ZONE_CHANGED_NEW_AREA" or event == "ZONE_CHANGED" then
+        C_Timer.After(0.5, AM.AutoRecalculate)
     elseif event == "HEARTHSTONE_BOUND" then
         C_Timer.After(1, AM.LearnBind)
     end

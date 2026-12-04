@@ -1,5 +1,8 @@
 # AndoMaps changelog
 
+## 2.45
+- When you're walking a step and enter a new zone or area, the route is planned again from where you are. This stops the arrow pointing back at a waypoint you went past or around (reported on the way to Dalaran). It happens at most every 5 seconds, never during flights, boats or other rides, and quietly keeps the old route if the new plan fails.
+
 ## 2.44
 - Routes now work from inside dungeons and raids. The game hides your position there, so AndoMaps plans from the instance's entrance. The first step tells you to leave by the entrance, and the arrow picks up as soon as you're outside.
 - If the route starts with your hearthstone or a teleport, there's no need to walk out first, so that step is skipped.
