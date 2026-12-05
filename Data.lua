@@ -305,7 +305,7 @@ N("mage_undercity", "mage", UC,  84.19, 15.58, "Undercity (Magic Quarter)",     
 N("mage_thunderbluff","mage", TB, 22.50, 16.91, "Thunder Bluff (Spirit Rise)",      {faction="H"})
 -- Forever's Teleport: Dalaran (Alliance, level 50). Landing spot not confirmed:
 -- set to Dalaran's main door (the City of Dalaran entrance) until checked.
-N("mage_dalaran",   "mage", ALT,  8.50, 59.30, "Dalaran (main door)",              {faction="A"})
+N("mage_dalaran",   "mage", ALT, 19.70, 73.20, "Dalaran (main door)",              {faction="A"})
 
 -- teleport = self only; portal = opens a portal for the group (needs Rune of Portals)
 AM.mageSpells = {

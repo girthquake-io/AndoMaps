@@ -1084,7 +1084,7 @@ function AM.Slash(msg)
     local cmd = lower(msg)
     if cmd == "" then if AM.ToggleUI then AM.ToggleUI() end return end
     if cmd == "help" then
-        AM.Print("/am - open the window. /am <place or dungeon> - route there. /am 45 60 [zone] - route to coordinates.")
+        AM.Print("/am - open the window. /am <place or dungeon> - route there. /am 45 60 [zone] - route to coordinates. /am pos - your exact position.")
         AM.Print("/am pin - route to your map pin. Alt+click the world map - route to that spot.")
         AM.Print("/am bank | /am ah - route to the nearest bank or auction house.")
         AM.Print("/am missing - flight paths you haven't got. /am fptips - toggle the 'get this flight path' tips (fptips test shows one).")
@@ -1094,6 +1094,12 @@ function AM.Slash(msg)
     if cmd == "clear" then AM.Clear(); AM.Print("Route cleared.") return end
     if cmd == "next" then AM.SetStep(AM.step + 1) return end
     if cmd == "prev" then AM.SetStep(AM.step - 1) return end
+    if cmd == "pos" or cmd == "where" then
+        local p = AM.PlayerPos()
+        if not p then AM.Print("Can't read your position here.") return end
+        AM.Print("You're at %.2f, %.2f in %s (map %d; world %d: %.1f, %.1f).", p.x, p.y, AM.ZoneName(p.map), p.map, p.cont, p.wx, p.wy)
+        return
+    end
     if cmd == "recalc" or cmd == "recalculate" then if not AM.Recalculate() then AM.Print("No route to recalculate.") end return end
     if cmd == "arrow" then AM.db.arrow = not AM.db.arrow; AM.Fire("settings"); AM.Print("Arrow %s.", AM.db.arrow and "on" or "off") return end
     if cmd == "steps" or cmd == "list" then

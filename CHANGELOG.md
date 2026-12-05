@@ -1,5 +1,9 @@
 # AndoMaps changelog
 
+## 2.46
+- Teleport: Dalaran now lands you at Dalaran's main gate (19.7, 73.2 in Alterac Mountains).
+- New `/am pos` command: prints your exact position, so you can report a spot that's off.
+
 ## 2.45
 - When you're walking a step and enter a new zone or area, the route is planned again from where you are. This stops the arrow pointing back at a waypoint you went past or around (reported on the way to Dalaran). It happens at most every 5 seconds, never during flights, boats or other rides, and quietly keeps the old route if the new plan fails.
 
