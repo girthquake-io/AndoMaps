@@ -1,5 +1,8 @@
 # AndoMaps changelog
 
+## 2.47
+- City of Dalaran's dungeon entrance is now at its real spot in Silverpine Forest (69.3, 45.6).
+
 ## 2.46
 - Teleport: Dalaran now lands you at Dalaran's main gate (19.7, 73.2 in Alterac Mountains).
 - New `/am pos` command: prints your exact position, so you can report a spot that's off.

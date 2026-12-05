@@ -207,7 +207,7 @@ N("d_strat2", "dungeon", EPL, 41.45, 17.74, "Stratholme (service entrance)", {le
 N("d_hot",      "dungeon", IF,  27.70, 47.90, "The Hall of Thanes",        {level="13-20", aliases={"hall of thanes","thanes","hot"}})
 N("d_rol",      "dungeon", UC,  72.50, 11.40, "Ruins of Lordaeron",        {level="15-22", aliases={"rol","lordaeron"}})
 N("d_exwet",    "dungeon", WL,  47.80, 56.20, "Excavation Site: Wetlands", {level="26-33", aliases={"excavation site","excavation","wetlands dungeon"}})
-N("d_dalaran",  "dungeon", ALT,  8.50, 59.30, "City of Dalaran",           {level="28-35", aliases={"dalaran"}})
+N("d_dalaran",  "dungeon", SP,  69.32, 45.58, "City of Dalaran",           {level="28-35", world={0, 390.5, 538.8}, aliases={"dalaran"}})
 N("d_drowned",  "dungeon", STV, 21.30, 27.80, "The Drowned City",          {level="35-42", aliases={"drowned city","drowned"}})
 N("d_kroldok",  "dungeon", RVG, 37.50, 37.30, "Krol'dok Stronghold",       {level="40-47", aliases={"kroldok","krol'dok"}})
 N("d_alcaz",    "dungeon", DWM, 75.30, 14.10, "Alcaz Prison",              {level="48-55", aliases={"alcaz"}})
