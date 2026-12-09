@@ -700,7 +700,7 @@ function AM.ShowFlightTip(r)
     p.title:SetText(one and "Get this flight path?" or "Get these flight paths?")
     p.body:SetText(format("You don't have %s%s|r yet. Picking %s up makes this trip, and trips like it, quicker from now on.",
         Hex({ 1, 0.82, 0.27 }), tip.names, one and "it" or "them"))
-    p.times:SetText(format("%sThis trip now:|r  %s\\n%sWith %s:|r  %s   %s(%s quicker)|r",
+    p.times:SetText(format("%sThis trip now:|r  %s\n%sWith %s:|r  %s   %s(%s quicker)|r",
         Hex(GREY), AM.FormatTime(r.total),
         Hex(GREY), one and "it" or "them", AM.FormatTime(tip.total),
         Hex(SAGE), AM.FormatTime(tip.saved or (r.total - tip.total))))
@@ -914,9 +914,19 @@ if A.center.CreateMaskTexture then
 else
     A.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 end
-A.arrow = A:CreateTexture(nil, "OVERLAY")
-A.arrow:SetSize(40, 40)
-A.arrow:SetTexture("Interface\\Minimap\\MinimapArrow")
+-- On its own frame above the badge, so the badge never covers it.
+A.arrowHolder = CreateFrame("Frame", nil, A)
+A.arrowHolder:SetAllPoints(A)
+A.arrowHolder:SetFrameLevel(A.center:GetFrameLevel() + 2)
+A.arrow = A.arrowHolder:CreateTexture(nil, "OVERLAY")
+-- The game's own navigation-marker arrow; this client's MinimapArrow file draws nothing.
+if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("Navigation-Tracked-Arrow") then
+    A.arrow:SetAtlas("Navigation-Tracked-Arrow")
+    A.arrow:SetSize(34, 34)
+else
+    A.arrow:SetTexture("Interface\\Minimap\\MinimapArrow")
+    A.arrow:SetSize(40, 40)
+end
 -- Point the arrow along rel (radians, counter-clockwise from straight ahead)
 -- and park it on a circle around the badge.
 function A:Aim(rel)

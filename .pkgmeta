@@ -4,6 +4,7 @@ package-as: AndoMaps
 ignore:
   - README.md
   - curseforge-description.html
+  - gallery
   - Media/AndoMaps-logo.png
   - Media/AndoMaps-banner.png
   - Media/AndoMaps-emblem.png
