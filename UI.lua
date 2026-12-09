@@ -405,7 +405,7 @@ Check("useMage", "Teleports", 262, 46,
       "Mages: use your city teleports (or portals) when they're faster. Needs a Rune of Teleportation in your bags.")
 checks.useMage:Hide() -- shown for mages once the character has loaded
 Check("arrow", "Arrow", 14, 20, "Show the on-screen arrow pointing at the next stop.")
-Check("mapPin", "Map pin", 90, 20, "Put the game's map pin on the next stop. This replaces any pin you placed yourself.")
+Check("mapPin", "Marker", 90, 20, "Put the game's map pin and in-world marker on the next stop, shown with the AndoMaps compass. This replaces any pin you placed yourself.")
 Check("autoFly", "Auto-fly", 176, 20,
       "When the next step is a flight, talking to a flight master takes that flight for you. Hold Shift while talking to skip it.")
 

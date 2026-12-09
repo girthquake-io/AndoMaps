@@ -892,7 +892,7 @@ function AM.ClearPins()
     if tomtomUID and TomTom and TomTom.RemoveWaypoint then pcall(TomTom.RemoveWaypoint, TomTom, tomtomUID) end
     tomtomUID = nil
     if AM.pinSet and C_Map.ClearUserWaypoint then pcall(C_Map.ClearUserWaypoint) end
-    AM.pinSet = nil
+    AM.pinSet, AM.pinPoint = nil, nil
 end
 
 function AM.OnStepChanged()
@@ -909,6 +909,7 @@ function AM.OnStepChanged()
         and C_Map.CanSetUserWaypointOnMap(t.map) then
         if pcall(C_Map.SetUserWaypoint, UiMapPoint.CreateFromCoordinates(t.map, t.x / 100, t.y / 100)) then
             AM.pinSet = true
+            AM.pinPoint = { map = t.map, x = t.x / 100, y = t.y / 100 }
             if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then
                 pcall(C_SuperTrack.SetSuperTrackedUserWaypoint, true)
             end
@@ -1208,6 +1209,8 @@ ev:SetScript("OnEvent", function(_, event, arg1)
         AndoMapsCharDB.known = AndoMapsCharDB.known or {}
         AndoMapsCharDB.taxiSeen = AndoMapsCharDB.taxiSeen or {}
         AM.db, AM.cdb = AndoMapsDB, AndoMapsCharDB
+        -- 2.51: the game's in-world marker (with the AndoMaps compass) is on by default.
+        if not AM.db.markerOn then AM.db.markerOn, AM.db.mapPin = true, true end
     elseif event == "PLAYER_LOGIN" then
         AM.faction = UnitFactionGroup("player") == "Horde" and "H" or "A"
         AM.InitNetwork()

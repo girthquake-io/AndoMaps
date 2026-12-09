@@ -1,5 +1,10 @@
 # AndoMaps changelog
 
+## 2.51
+- The game's in-world marker now guides you along the route, showing the AndoMaps compass in place of the default icon. The game still draws the gold edge arrow and the distance under it.
+- The "Map pin" option is now called "Marker" and is turned on for everyone once. Turn it off in the window if you'd rather keep your own map pin.
+- Quests, your own pins and your corpse keep the game's usual icon.
+
 ## 2.5
 - Your route now shows under the quest tracker, like a block of the quest log. It sits under Questie's list when Questie is on, otherwise under the game's tracker.
   - The header shows the time and walking distance left.

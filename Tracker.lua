@@ -256,3 +256,51 @@ table.insert(AM.callbacks, function(event)
         AM.UpdateTracker()
     end
 end)
+
+---------------------------------------------------------------------------
+-- In-world marker: while the game's navigation marker points at the
+-- waypoint AndoMaps placed, draw the AndoMaps compass over its icon. The
+-- game still draws the edge arrow and the distance. Anyone else's target
+-- (a quest, your own pin, your corpse) keeps Blizzard's icon.
+---------------------------------------------------------------------------
+local MARKER_SIZE = 34
+local markerPin
+
+local function MarkerIsOurs()
+    local pt = AM.pinPoint
+    if not pt or not AM.route then return false end
+    if not (C_SuperTrack and C_SuperTrack.IsSuperTrackingUserWaypoint and C_SuperTrack.IsSuperTrackingUserWaypoint()) then
+        return false
+    end
+    local wp = C_Map.GetUserWaypoint and C_Map.GetUserWaypoint()
+    if not wp or wp.uiMapID ~= pt.map or not wp.position then return false end
+    local x, y = wp.position:GetXY()
+    return x and math.abs(x - pt.x) < 0.001 and math.abs(y - pt.y) < 0.001
+end
+
+function AM.RefreshMarker()
+    local frame = _G.SuperTrackedFrame
+    if not (frame and frame.Icon) then return end
+    local ours = MarkerIsOurs()
+    if ours and not markerPin then
+        markerPin = CreateFrame("Frame", nil, frame)
+        markerPin:SetSize(MARKER_SIZE, MARKER_SIZE)
+        markerPin:SetPoint("CENTER", frame.Icon, "CENTER")
+        local shadow = markerPin:CreateTexture(nil, "BACKGROUND")
+        shadow:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask")
+        shadow:SetVertexColor(0, 0, 0, 0.45)
+        shadow:SetPoint("CENTER", 0, -1)
+        shadow:SetSize(MARKER_SIZE + 4, MARKER_SIZE + 4)
+        local tex = markerPin:CreateTexture(nil, "ARTWORK")
+        tex:SetAllPoints()
+        tex:SetTexture(COMPASS)
+    end
+    if markerPin then markerPin:SetShown(ours) end
+    frame.Icon:SetAlpha(ours and 0 or 1)
+    if frame.IconBorder then frame.IconBorder:SetAlpha(ours and 0 or 1) end
+end
+
+C_Timer.NewTicker(0.5, function() pcall(AM.RefreshMarker) end)
+table.insert(AM.callbacks, function(event)
+    if event == "route" or event == "step" or event == "settings" then pcall(AM.RefreshMarker) end
+end)
