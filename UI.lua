@@ -871,10 +871,10 @@ A:Hide()
 -- Styled like the game's navigation marker: a round badge (the AndoMaps
 -- compass while walking, the step's icon otherwise) with a small gold arrow
 -- circling it toward the next stop.
-local BADGE, ORBIT = 36, 29
+local BADGE, ORBIT = 36, 33
 A.center = CreateFrame("Frame", nil, A)
 A.center:SetSize(BADGE, BADGE)
-A.center:SetPoint("TOP", 0, -(ORBIT + 6 - BADGE / 2))
+A.center:SetPoint("TOP", 0, -(ORBIT + 14 - BADGE / 2))
 A.shadow = A.center:CreateTexture(nil, "BACKGROUND")
 A.shadow:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask")
 A.shadow:SetVertexColor(0, 0, 0, 0.5)
@@ -895,7 +895,7 @@ else
     A.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 end
 A.arrow = A:CreateTexture(nil, "OVERLAY")
-A.arrow:SetSize(22, 22)
+A.arrow:SetSize(40, 40)
 A.arrow:SetTexture("Interface\\Minimap\\MinimapArrow")
 -- Point the arrow along rel (radians, counter-clockwise from straight ahead)
 -- and park it on a circle around the badge.

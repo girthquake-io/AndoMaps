@@ -1,5 +1,8 @@
 # AndoMaps changelog
 
+## 2.53
+- Bigger arrow around the compass badge.
+
 ## 2.52
 - The on-screen arrow is restyled after the game's navigation marker. It's now a round AndoMaps compass badge with a small gold arrow circling it toward the next stop. The arrow is green when you're heading straight at it and red when it's behind you.
 - For flights, boats and other rides, the badge shows that step's icon, cut round inside the gold rim.
