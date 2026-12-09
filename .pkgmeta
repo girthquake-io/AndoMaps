@@ -5,6 +5,7 @@ ignore:
   - README.md
   - curseforge-description.html
   - Media/AndoMaps-logo.png
+  - Media/AndoMaps-banner.png
   - Media/AndoMaps-emblem.png
   - Media/AndoMaps-emblem.svg
   - Media/AndoMaps-compass.svg
