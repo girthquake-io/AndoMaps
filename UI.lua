@@ -495,7 +495,7 @@ input:SetScript("OnTextChanged", function(self, user)
     placeholder:SetShown(self:GetText() == "")
     if user then UI.UpdateSuggest(self:GetText()) end
 end)
-input:SetScript("OnEditFocusGained", function(self) placeholder:Hide() end)
+input:SetScript("OnEditFocusGained", function(self) placeholder:SetShown(self:GetText() == "") end)
 input:SetScript("OnEditFocusLost", function(self)
     placeholder:SetShown(self:GetText() == "")
     C_Timer.After(0.2, function() if not input:HasFocus() then suggest:Hide() end end)

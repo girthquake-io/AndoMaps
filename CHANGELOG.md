@@ -1,5 +1,8 @@
 # AndoMaps changelog
 
+## 2.58
+- The grey "Where to?" hint now stays in the empty search box while you're typing in it, not only when it's unfocused.
+
 ## 2.57
 - "Route to pins" moved into the row with the other checkboxes, so the window is back to its smaller size.
 
