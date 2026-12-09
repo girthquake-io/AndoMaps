@@ -1,5 +1,8 @@
 # AndoMaps changelog
 
+## 2.54
+- With no route, the window folds down to the search box, the buttons and the settings, without the big help panel. The list opens again as soon as you pick a destination or press Dungeons or Raids. The top edge stays put.
+
 ## 2.53
 - Bigger arrow around the compass badge.
 

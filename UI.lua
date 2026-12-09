@@ -726,6 +726,7 @@ function UI.Refresh()
     empty:Hide()
 
     local route = AM.route
+    if UI.SetCompact then UI.SetCompact(not route and UI.mode ~= "dungeons" and UI.mode ~= "raids") end
     prevBtn:SetEnabled(route and AM.step > 1 or false)
     nextBtn:SetEnabled(route and AM.step < #route.legs or false)
     clearBtn:SetEnabled(route and true or false)
@@ -842,6 +843,23 @@ grip:SetScript("OnEnter", function(self)
     GameTooltip:Show()
 end)
 grip:SetScript("OnLeave", GameTooltip_Hide)
+-- With no route there's nothing to list: fold the window down to the search
+-- box, the buttons and the settings. The top edge stays where it is.
+local COMPACT_H = 214
+local compact
+function UI.SetCompact(on)
+    if compact == on then return end
+    compact = on
+    for _, w in ipairs({ listPanel, scroll, grip, prevBtn, nextBtn, recalcBtn, clearBtn }) do w:SetShown(not on) end
+    local left, top = f:GetLeft(), f:GetTop()
+    f:SetHeight(on and COMPACT_H or (AM.db and AM.db.frameSize and math.max(440, AM.db.frameSize[2]) or 500))
+    if left and top then
+        f:ClearAllPoints()
+        f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
+        AM.db.framePos = { "TOPLEFT", "BOTTOMLEFT", left, top }
+    end
+end
+
 -- the scroll child has no anchors of its own: keep it as wide as the scroll area
 scroll:SetScript("OnSizeChanged", function(self, w) if w and w > 0 then child:SetWidth(w) end end)
 
