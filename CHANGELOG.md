@@ -1,5 +1,13 @@
 # AndoMaps changelog
 
+## 2.5
+- Your route now shows under the quest tracker, like a block of the quest log. It sits under Questie's list when Questie is on, otherwise under the game's tracker.
+  - The header shows the time and walking distance left.
+  - Each step has its icon and time; the current step is highlighted and counts down the yards to go.
+  - Click a step to jump to it, click the header to collapse it, and right-click the header to open the AndoMaps window.
+  - Shift-drag the header to move it anywhere; Shift-right-click puts it back under the quest tracker.
+  - `/am tracker` hides or shows it.
+
 ## 2.47
 - City of Dalaran's dungeon entrance is now at its real spot in Silverpine Forest (69.3, 45.6).
 

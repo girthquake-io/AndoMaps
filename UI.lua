@@ -77,6 +77,7 @@ local function LegIcon(leg)
     if leg.kind == "walk" and DEST_ICON[leg.to.kind] then return ICON[leg.to.kind] end
     return ICON[leg.kind] or ICON.walk
 end
+AM.LegIcon = LegIcon
 
 local UI = {}
 AM.UI = UI

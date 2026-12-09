@@ -20,7 +20,7 @@ local RUN_SPEED   = 7
 
 local DEFAULTS = {
     onlyKnown = true, useHearth = true, useMage = true, speed = "auto", arrow = true, mapPin = false,
-    tomtom = true, minimap = true, autoFly = true, fpTips = true, minimapAngle = 215, taxiAlias = {}, bindAlias = {},
+    tomtom = true, minimap = true, autoFly = true, fpTips = true, minimapAngle = 215, tracker = true, taxiAlias = {}, bindAlias = {},
 }
 
 AM.callbacks = {}
@@ -1084,7 +1084,7 @@ function AM.Slash(msg)
     local cmd = lower(msg)
     if cmd == "" then if AM.ToggleUI then AM.ToggleUI() end return end
     if cmd == "help" then
-        AM.Print("/am - open the window. /am <place or dungeon> - route there. /am 45 60 [zone] - route to coordinates. /am pos - your exact position.")
+        AM.Print("/am - open the window. /am <place or dungeon> - route there. /am 45 60 [zone] - route to coordinates. /am pos - your exact position. /am tracker - show or hide the route list under the quest tracker.")
         AM.Print("/am pin - route to your map pin. Alt+click the world map - route to that spot.")
         AM.Print("/am bank | /am ah - route to the nearest bank or auction house.")
         AM.Print("/am missing - flight paths you haven't got. /am fptips - toggle the 'get this flight path' tips (fptips test shows one).")
@@ -1094,6 +1094,12 @@ function AM.Slash(msg)
     if cmd == "clear" then AM.Clear(); AM.Print("Route cleared.") return end
     if cmd == "next" then AM.SetStep(AM.step + 1) return end
     if cmd == "prev" then AM.SetStep(AM.step - 1) return end
+    if cmd == "tracker" then
+        AM.db.tracker = not AM.db.tracker
+        AM.Print("Route list under the quest tracker: %s.", AM.db.tracker and "on" or "off")
+        if AM.UpdateTracker then AM.UpdateTracker() end
+        return
+    end
     if cmd == "pos" or cmd == "where" then
         local p = AM.PlayerPos()
         if not p then AM.Print("Can't read your position here.") return end
