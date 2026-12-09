@@ -1,5 +1,9 @@
 # AndoMaps changelog
 
+## 2.52
+- The on-screen arrow is restyled after the game's navigation marker. It's now a round AndoMaps compass badge with a small gold arrow circling it toward the next stop. The arrow is green when you're heading straight at it and red when it's behind you.
+- For flights, boats and other rides, the badge shows that step's icon, cut round inside the gold rim.
+
 ## 2.51
 - The game's in-world marker now guides you along the route, showing the AndoMaps compass in place of the default icon. The game still draws the gold edge arrow and the distance under it.
 - The "Map pin" option is now called "Marker" and is turned on for everyone once. Turn it off in the window if you'd rather keep your own map pin.

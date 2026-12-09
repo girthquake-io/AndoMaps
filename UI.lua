@@ -853,7 +853,7 @@ end
 -- Arrow
 ---------------------------------------------------------------------------
 local A = CreateFrame("Button", "AndoMapsArrow", UIParent)
-A:SetSize(220, 96)
+A:SetSize(220, 110)
 A:SetPoint("TOP", 0, -140)
 A:SetMovable(true)
 A:SetClampedToScreen(true)
@@ -868,16 +868,44 @@ end)
 A:SetScript("OnClick", function(_, button) if button == "RightButton" then AM.ToggleUI() end end)
 A:Hide()
 
-A.arrow = A:CreateTexture(nil, "ARTWORK")
-A.arrow:SetSize(52, 52)
-A.arrow:SetPoint("TOP", 0, 0)
+-- Styled like the game's navigation marker: a round badge (the AndoMaps
+-- compass while walking, the step's icon otherwise) with a small gold arrow
+-- circling it toward the next stop.
+local BADGE, ORBIT = 36, 29
+A.center = CreateFrame("Frame", nil, A)
+A.center:SetSize(BADGE, BADGE)
+A.center:SetPoint("TOP", 0, -(ORBIT + 6 - BADGE / 2))
+A.shadow = A.center:CreateTexture(nil, "BACKGROUND")
+A.shadow:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask")
+A.shadow:SetVertexColor(0, 0, 0, 0.5)
+A.shadow:SetSize(BADGE + 6, BADGE + 6)
+A.shadow:SetPoint("CENTER", 0, -1)
+A.badge = A.center:CreateTexture(nil, "ARTWORK")
+A.badge:SetAllPoints()
+A.badge:SetTexture(COMPASS)
+A.icon = A.center:CreateTexture(nil, "OVERLAY")
+A.icon:SetSize(BADGE - 8, BADGE - 8)
+A.icon:SetPoint("CENTER")
+if A.center.CreateMaskTexture then
+    local mask = A.center:CreateMaskTexture()
+    mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    mask:SetAllPoints(A.icon)
+    A.icon:AddMaskTexture(mask)
+else
+    A.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+end
+A.arrow = A:CreateTexture(nil, "OVERLAY")
+A.arrow:SetSize(22, 22)
 A.arrow:SetTexture("Interface\\Minimap\\MinimapArrow")
-A.icon = A:CreateTexture(nil, "ARTWORK")
-A.icon:SetSize(34, 34)
-A.icon:SetPoint("TOP", 0, -8)
-A.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+-- Point the arrow along rel (radians, counter-clockwise from straight ahead)
+-- and park it on a circle around the badge.
+function A:Aim(rel)
+    self.arrow:ClearAllPoints()
+    self.arrow:SetPoint("CENTER", self.center, "CENTER", -math.sin(rel) * ORBIT, math.cos(rel) * ORBIT)
+    self.arrow:SetRotation(rel)
+end
 A.text = Text(A, "GameFontHighlight", 13)
-A.text:SetPoint("TOP", 0, -56)
+A.text:SetPoint("TOP", A.center, "BOTTOM", 0, -ORBIT + BADGE / 2 - 4)
 A.text:SetWidth(260)
 A.text:SetShadowOffset(1, -1)
 A.sub = Text(A, "GameFontHighlightSmall")
@@ -918,7 +946,7 @@ A:SetScript("OnUpdate", function(self, elapsed)
         local rel, d, why = AM.Bearing()
         if rel then
             self.arrow:Show()
-            self.arrow:SetRotation(rel)
+            self:Aim(rel)
             local off = rel > pi and (2 * pi - rel) or rel
             if off < 0.35 then self.arrow:SetVertexColor(unpack(SAGE))
             elseif off < 2.2 then self.arrow:SetVertexColor(unpack(GOLD))
