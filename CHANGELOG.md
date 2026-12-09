@@ -1,5 +1,11 @@
 # AndoMaps changelog
 
+## 2.6
+- Route to pins now works. On Forever the game's map pin stores its position differently from other clients, so AndoMaps never read it. This also fixes:
+  - `/am pin` and the Map pin button.
+  - The in-world marker showing the AndoMaps compass.
+- Works with OpenMap: a pin you drop on OpenMap's map (Ctrl-click) starts a route there too, as long as OpenMap's "Follow new pins" option is on (it is by default).
+
 ## 2.59
 - The pointer around the compass badge now shows. It used the minimap arrow art, which draws nothing on Forever, and sat under the badge. It now uses the game's own navigation-marker arrow, drawn above the badge.
 - The flight path popup showed a stray backslash-n between "This trip now" and "With them"; they're on two lines again.

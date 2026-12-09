@@ -274,7 +274,7 @@ local function MarkerIsOurs()
     end
     local wp = C_Map.GetUserWaypoint and C_Map.GetUserWaypoint()
     if not wp or wp.uiMapID ~= pt.map or not wp.position then return false end
-    local x, y = wp.position:GetXY()
+    local x, y = AM.PointXY(wp.position)
     return x and math.abs(x - pt.x) < 0.001 and math.abs(y - pt.y) < 0.001
 end
 

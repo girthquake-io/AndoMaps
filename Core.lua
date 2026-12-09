@@ -28,6 +28,13 @@ function AM.Fire(event) for _, fn in ipairs(AM.callbacks) do pcall(fn, event) en
 
 local function issecret(v) return issecretvalue and issecretvalue(v) end
 
+-- A waypoint's position: a vector with GetXY on most clients, a plain {x, y} table on Forever.
+function AM.PointXY(pos)
+    if type(pos) ~= "table" then return end
+    if pos.GetXY then return pos:GetXY() end
+    return pos.x, pos.y
+end
+
 function AM.Print(msg, ...)
     if select("#", ...) > 0 then msg = format(msg, ...) end
     DEFAULT_CHAT_FRAME:AddMessage("|cff8fb3a8AndoMaps|r: " .. tostring(msg))
@@ -940,7 +947,7 @@ end
 -- link someone shares in chat starts a route there, no typing needed.
 local function SamePoint(wp, pt)
     if not wp or not pt or wp.uiMapID ~= pt.map or not wp.position then return false end
-    local x, y = wp.position:GetXY()
+    local x, y = AM.PointXY(wp.position)
     return x and math.abs(x - pt.x) < 0.001 and math.abs(y - pt.y) < 0.001
 end
 
@@ -1113,7 +1120,8 @@ end
 function AM.MapPinDest()
     local wp = C_Map.GetUserWaypoint and C_Map.GetUserWaypoint()
     if not wp or not wp.uiMapID or not wp.position then return nil, "Place a pin on the world map first (Ctrl-click the map)." end
-    local x, y = wp.position:GetXY()
+    local x, y = AM.PointXY(wp.position)
+    if not x or not y then return nil, "Can't read your map pin's position." end
     return { goal = { pos = { map = wp.uiMapID, x = x * 100, y = y * 100 }, name = "Map pin (" .. AM.ZoneName(wp.uiMapID) .. ")" },
              label = "Map pin", kind = "point" }
 end
