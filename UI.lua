@@ -290,7 +290,7 @@ divider:SetHeight(1)
 -- Brown parchment panel behind the header and the list.
 local listPanel = CreateFrame("Frame", nil, f, "BackdropTemplate")
 listPanel:SetPoint("TOPLEFT", 12, -108)
-listPanel:SetPoint("BOTTOMRIGHT", -12, 126)
+listPanel:SetPoint("BOTTOMRIGHT", -12, 150)
 JournalPanel(listPanel)
 listPanel:SetFrameLevel(f:GetFrameLevel() + 1)
 local header = Text(listPanel, "GameFontNormal")
@@ -301,7 +301,7 @@ header:SetTextColor(unpack(TITLE_GOLD))
 
 local scroll = CreateFrame("ScrollFrame", "AndoMapsScroll", f, "UIPanelScrollFrameTemplate")
 scroll:SetPoint("TOPLEFT", 18, -134)
-scroll:SetPoint("BOTTOMRIGHT", -36, 130)
+scroll:SetPoint("BOTTOMRIGHT", -36, 154)
 scroll:SetFrameLevel(listPanel:GetFrameLevel() + 2)
 local child = CreateFrame("Frame", nil, scroll)
 child:SetSize(scroll:GetWidth() > 0 and scroll:GetWidth() or 340, 10)
@@ -361,15 +361,15 @@ end
 
 -- Footer
 local prevBtn = Button(f, "< Prev", 80)
-prevBtn:SetPoint("BOTTOMLEFT", 16, 96)
+prevBtn:SetPoint("BOTTOMLEFT", 16, 120)
 local nextBtn = Button(f, "Next >", 80)
 nextBtn:SetPoint("LEFT", prevBtn, "RIGHT", 6, 0)
 recalcBtn:SetPoint("LEFT", nextBtn, "RIGHT", 6, 0)
 local clearBtn = Button(f, "Clear", 80)
-clearBtn:SetPoint("BOTTOMRIGHT", -16, 96)
+clearBtn:SetPoint("BOTTOMRIGHT", -16, 120)
 
 local status = Text(f, "GameFontHighlightSmall")
-status:SetPoint("BOTTOMLEFT", 18, 76)
+status:SetPoint("BOTTOMLEFT", 18, 100)
 status:SetPoint("RIGHT", -18, 0)
 status:SetJustifyH("LEFT")
 status:SetTextColor(unpack(GREY))
@@ -404,6 +404,8 @@ Check("useHearth", "Hearthstone", 160, 46, "Consider hearthing home when it's fa
 Check("useMage", "Teleports", 262, 46,
       "Mages: use your city teleports (or portals) when they're faster. Needs a Rune of Teleportation in your bags.")
 checks.useMage:Hide() -- shown for mages once the character has loaded
+Check("autoPin", "Route to pins", 14, 72,
+      "Drop a pin on the world map (Ctrl-click) or click a pin someone shared in chat, and AndoMaps routes there by itself.")
 Check("arrow", "Arrow", 14, 20, "Show the on-screen arrow pointing at the next stop.")
 Check("mapPin", "Marker", 90, 20, "Put the game's map pin and in-world marker on the next stop, shown with the AndoMaps compass. This replaces any pin you placed yourself.")
 Check("autoFly", "Auto-fly", 176, 20,
@@ -845,7 +847,7 @@ end)
 grip:SetScript("OnLeave", GameTooltip_Hide)
 -- With no route there's nothing to list: fold the window down to the search
 -- box, the buttons and the settings. The top edge stays where it is.
-local COMPACT_H = 214
+local COMPACT_H = 238
 local compact
 function UI.SetCompact(on)
     if compact == on then return end

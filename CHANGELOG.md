@@ -1,5 +1,8 @@
 # AndoMaps changelog
 
+## 2.55
+- Route to pins: drop a pin on the world map (Ctrl-click) or click a pin someone shared in chat, and AndoMaps routes there by itself, no typing needed. It's on by default, and the new "Route to pins" checkbox in the window turns it off.
+
 ## 2.54
 - With no route, the window folds down to the search box, the buttons and the settings, without the big help panel. The list opens again as soon as you pick a destination or press Dungeons or Raids. The top edge stays put.
 

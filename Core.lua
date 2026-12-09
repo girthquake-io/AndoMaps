@@ -20,7 +20,7 @@ local RUN_SPEED   = 7
 
 local DEFAULTS = {
     onlyKnown = true, useHearth = true, useMage = true, speed = "auto", arrow = true, mapPin = false,
-    tomtom = true, minimap = true, autoFly = true, fpTips = true, minimapAngle = 215, tracker = true, taxiAlias = {}, bindAlias = {},
+    tomtom = true, minimap = true, autoFly = true, fpTips = true, minimapAngle = 215, tracker = true, autoPin = true, taxiAlias = {}, bindAlias = {},
 }
 
 AM.callbacks = {}
@@ -907,14 +907,36 @@ function AM.OnStepChanged()
     end
     if AM.db.mapPin and C_Map.SetUserWaypoint and UiMapPoint and C_Map.CanSetUserWaypointOnMap
         and C_Map.CanSetUserWaypointOnMap(t.map) then
-        if pcall(C_Map.SetUserWaypoint, UiMapPoint.CreateFromCoordinates(t.map, t.x / 100, t.y / 100)) then
+        -- Noted before setting it, so the pin watcher below knows this pin is ours.
+        AM.pinPoint = { map = t.map, x = t.x / 100, y = t.y / 100 }
+        if not pcall(C_Map.SetUserWaypoint, UiMapPoint.CreateFromCoordinates(t.map, t.x / 100, t.y / 100)) then
+            AM.pinPoint = nil
+        else
             AM.pinSet = true
-            AM.pinPoint = { map = t.map, x = t.x / 100, y = t.y / 100 }
             if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then
                 pcall(C_SuperTrack.SetSuperTrackedUserWaypoint, true)
             end
         end
     end
+end
+
+-- Auto-route to pins: a pin you drop on the world map (Ctrl-click) or a pin
+-- link someone shares in chat starts a route there, no typing needed.
+local function SamePoint(wp, pt)
+    if not wp or not pt or wp.uiMapID ~= pt.map or not wp.position then return false end
+    local x, y = wp.position:GetXY()
+    return x and math.abs(x - pt.x) < 0.001 and math.abs(y - pt.y) < 0.001
+end
+
+local loginAt = 0
+function AM.OnUserWaypoint()
+    if not AM.db or not AM.db.autoPin or GetTime() - loginAt < 5 then return end
+    local wp = C_Map.GetUserWaypoint and C_Map.GetUserWaypoint()
+    if not wp or SamePoint(wp, AM.pinPoint) then return end
+    local goal = AM.route and AM.route.goal and AM.route.goal.pos
+    if goal and SamePoint(wp, { map = goal.map, x = goal.x / 100, y = goal.y / 100 }) then return end
+    local d = AM.MapPinDest()
+    if d then AM.RouteTo(d) end
 end
 
 local ARRIVE = { walk = 25, fly = 90, boat = 120, zeppelin = 120, airship = 120, tram = 120, portal = 60, hearth = 150, teleport = 150 }
@@ -1201,6 +1223,7 @@ ev:RegisterEvent("HEARTHSTONE_BOUND")
 ev:RegisterEvent("GOSSIP_SHOW")
 ev:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 ev:RegisterEvent("ZONE_CHANGED")
+ev:RegisterEvent("USER_WAYPOINT_UPDATED")
 ev:SetScript("OnEvent", function(_, event, arg1)
     if event == "ADDON_LOADED" and arg1 == ADDON then
         AndoMapsDB = AndoMapsDB or {}
@@ -1218,12 +1241,15 @@ ev:SetScript("OnEvent", function(_, event, arg1)
         if AM.missing > 0 then
             AM.Print("%d places have no world position on this client and were skipped.", AM.missing)
         end
+        loginAt = GetTime()
         AM.Fire("login")
     elseif event == "TAXIMAP_OPENED" then
         AM.LearnTaxiMap()
         AM.AutoFly()
     elseif event == "GOSSIP_SHOW" then
         AM.AutoGossipTaxi()
+    elseif event == "USER_WAYPOINT_UPDATED" then
+        C_Timer.After(0, AM.OnUserWaypoint)
     elseif event == "ZONE_CHANGED_NEW_AREA" or event == "ZONE_CHANGED" then
         C_Timer.After(0.5, AM.AutoRecalculate)
     elseif event == "HEARTHSTONE_BOUND" then
