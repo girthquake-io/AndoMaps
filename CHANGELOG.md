@@ -1,5 +1,9 @@
 # AndoMaps changelog
 
+## 2.56
+- The Teleports checkbox is gone. Mages use their teleports whenever they have the runes for them.
+- With no runes, the route goes without teleports, and chat says how much longer that takes, e.g. "No runes in your bags: this trip takes 4m 10s longer than casting Teleport: Stormwind would." The status line also says "no runes for teleports".
+
 ## 2.55
 - Route to pins: drop a pin on the world map (Ctrl-click) or click a pin someone shared in chat, and AndoMaps routes there by itself, no typing needed. It's on by default, and the new "Route to pins" checkbox in the window turns it off.
 

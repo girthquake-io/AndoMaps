@@ -19,7 +19,7 @@ local TELEPORT_COST = 22    -- 10 s cast plus a loading screen
 local RUN_SPEED   = 7
 
 local DEFAULTS = {
-    onlyKnown = true, useHearth = true, useMage = true, speed = "auto", arrow = true, mapPin = false,
+    onlyKnown = true, useHearth = true, speed = "auto", arrow = true, mapPin = false,
     tomtom = true, minimap = true, autoFly = true, fpTips = true, minimapAngle = 215, tracker = true, autoPin = true, taxiAlias = {}, bindAlias = {},
 }
 
@@ -367,7 +367,6 @@ function AM.ItemTeleports()
     return out
 end
 
--- Whether the Teleports checkbox means anything for this character.
 local function ClassSpells()
     local out = {}
     for _, c in ipairs(AM.classSpells or {}) do
@@ -382,10 +381,17 @@ end
 
 -- Everything that can teleport you right now: mage teleports (or, failing
 -- that, portals), one per city, plus teleport items such as the engineering
--- transporters. All of it follows the Teleports checkbox.
-function AM.MageTeleports()
+-- transporters. Mage spells count only while they can be cast, so a mage
+-- with no runes is routed without them.
+-- Runes: Rune of Teleportation for teleports, Rune of Portals for portals.
+local RUNE_TELEPORT, RUNE_PORTAL = 17031, 17032
+function AM.HasRunes()
+    return ItemCount(RUNE_TELEPORT) > 0 or ItemCount(RUNE_PORTAL) > 0
+end
+
+-- assumeRunes: plan as if the mage had runes, to say what the missing runes cost.
+function AM.MageTeleports(assumeRunes)
     local out = {}
-    if not AM.db.useMage then return out end
     for _, t in ipairs(AM.ItemTeleports()) do out[#out + 1] = t end
     for _, c in ipairs(ClassSpells()) do
         local node = AM.byId[c.node]
@@ -399,7 +405,7 @@ function AM.MageTeleports()
         local node = AM.byId[m.node]
         if node and node.cont and Usable(node) then
             for _, id in ipairs({ m.teleport, m.portal }) do
-                if SpellKnown(id) and SpellUsable(id) then
+                if SpellKnown(id) and (assumeRunes or SpellUsable(id)) then
                     out[#out + 1] = { node = node, spell = id, wait = SpellCooldown(id), city = m.city,
                                       portal = id == m.portal, name = AM.SpellName(id), icon = AM.SpellIcon(id) }
                     break
@@ -506,7 +512,7 @@ function AM.FindRoute(goal)
     end
 
     local hearthNode, hearthWait = AM.HearthInfo()
-    local mageTeleports = AM.MageTeleports()
+    local mageTeleports = AM.MageTeleports(goal.assumeRunes)
 
     local function edges(u)
         local out = {}
@@ -836,6 +842,16 @@ function AM.RouteTo(d, quiet)
     AM.route, AM.step = r, 1
     AM.dest = d
     if quiet then AM.OnStepChanged(); AM.Fire("route"); return r end
+    -- A mage with no runes: say how much quicker the trip would be with them.
+    if AM.IsMage() and not AM.HasRunes() then
+        local withRunes = AM.FindRoute(setmetatable({ assumeRunes = true }, { __index = goal }))
+        if withRunes and withRunes.total < r.total - 30 then
+            local tp
+            for _, leg in ipairs(withRunes.legs) do if leg.kind == "teleport" then tp = leg.link end end
+            AM.Print("|cffdcc280No runes in your bags:|r this trip takes %s longer than %s would.",
+                AM.FormatTime(r.total - withRunes.total), tp and ("casting " .. (tp.name or "a teleport")) or "teleporting")
+        end
+    end
     AM.Print("Route to %s: %s, %d step%s.", r.name, AM.FormatTime(r.total), #r.legs, #r.legs == 1 and "" or "s")
     r.tip = AM.FlightTip(r, goal)
     if r.tip then

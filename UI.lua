@@ -387,7 +387,7 @@ local function Check(key, label, x, y, tip)
         if key == "mapPin" and not AM.db.mapPin then AM.ClearPins() end
         if key == "mapPin" or key == "tomtom" then AM.OnStepChanged() end
         AM.Fire("settings")
-        if key == "onlyKnown" or key == "useHearth" or key == "useMage" then AM.Recalculate() end
+        if key == "onlyKnown" or key == "useHearth" then AM.Recalculate() end
     end)
     cb:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
@@ -401,9 +401,6 @@ end
 Check("onlyKnown", "Only my flight paths", 14, 46,
       "Plan flights only between flight paths this character has discovered. Open any flight master's map once so AndoMaps can read them.")
 Check("useHearth", "Hearthstone", 160, 46, "Consider hearthing home when it's faster, including waiting for the cooldown.")
-Check("useMage", "Teleports", 262, 46,
-      "Mages: use your city teleports (or portals) when they're faster. Needs a Rune of Teleportation in your bags.")
-checks.useMage:Hide() -- shown for mages once the character has loaded
 Check("autoPin", "Route to pins", 14, 72,
       "Drop a pin on the world map (Ctrl-click) or click a pin someone shared in chat, and AndoMaps routes there by itself.")
 Check("arrow", "Arrow", 14, 20, "Show the on-screen arrow pointing at the next stop.")
@@ -718,9 +715,12 @@ function UI.Refresh()
     if not AM.db then return end
     for key, cb in pairs(checks) do cb:SetChecked(AM.db[key] and true or false) end
     speedBtn:SetText(AM.SpeedLabel())
-    checks.useMage:SetShown(AM.HasTeleports())
     local s = HearthStatus() .. "  -  " .. FlightStatus()
-    if AM.db.useMage and AM.HasTeleports() then s = s .. "  -  " .. #AM.MageTeleports() .. " teleports ready" end
+    if AM.HasTeleports() then
+        local n = #AM.MageTeleports()
+        if n > 0 then s = s .. "  -  " .. n .. " teleports ready"
+        elseif AM.IsMage() and not AM.HasRunes() then s = s .. "  -  no runes for teleports" end
+    end
     status:SetText(s)
     dungeonsBtn:SetText(UI.mode == "dungeons" and "Route" or "Dungeons")
     raidsBtn:SetText(UI.mode == "raids" and "Route" or "Raids")
