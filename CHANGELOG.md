@@ -2,8 +2,7 @@
 
 ## 2.59
 - The pointer around the compass badge now shows. It used the minimap arrow art, which draws nothing on Forever, and sat under the badge. It now uses the game's own navigation-marker arrow, drawn above the badge.
-- The flight path popup showed a stray "
-" between "This trip now" and "With them"; they're on two lines again.
+- The flight path popup showed a stray backslash-n between "This trip now" and "With them"; they're on two lines again.
 
 ## 2.58
 - The grey "Where to?" hint now stays in the empty search box while you're typing in it, not only when it's unfocused.
