@@ -1,5 +1,8 @@
 # AndoMaps changelog
 
+## 2.61
+- Flight times now match your character. AndoMaps measures how fast your flight path actually moves on your next flight and uses that from then on, so Frequent Flier's 20% faster flights (and any other speed bonus) count when picking a route. Until a character has flown once, it uses the normal speed.
+
 ## 2.6
 - Route to pins now works. On Forever the game's map pin stores its position differently from other clients, so AndoMaps never read it. This also fixes:
   - `/am pin` and the Map pin button.

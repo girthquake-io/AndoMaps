@@ -158,6 +158,12 @@ function AM.GroundSpeed()
     return RUN_SPEED
 end
 
+-- Flight path speed: learned on this character's flights (Frequent Flier and
+-- other bonuses included), else the usual 30 yards a second.
+function AM.FlySpeed()
+    return (AM.cdb and AM.cdb.flySpeed) or FLY_SPEED
+end
+
 function AM.SpeedLabel()
     local s = AM.db.speed
     if s == "walk" then return "On foot" end
@@ -556,7 +562,7 @@ function AM.FindRoute(goal)
         if u.kind == "flight" and Usable(u) and AM.FlightKnown(u) then
             for _, v in ipairs(AM.flights) do
                 if v ~= u and v.cont == u.cont and Usable(v) and AM.FlightKnown(v) then
-                    add(v, Dist(u, v) * FLY_FACTOR / FLY_SPEED + FLY_OVERHEAD, "fly")
+                    add(v, Dist(u, v) * FLY_FACTOR / AM.FlySpeed() + FLY_OVERHEAD, "fly")
                 end
             end
         end
@@ -1280,6 +1286,38 @@ ev:SetScript("OnEvent", function(_, event, arg1)
         C_Timer.After(1, AM.LearnBind)
     end
 end)
+
+-- Measure flight path speed from how far you move between samples. The taxi
+-- speeds up and slows down at each end and turns on the way, so keep the
+-- middle-high samples and save their median when you land.
+do
+    local last, samples = nil, nil
+    C_Timer.NewTicker(1, function()
+        if not AM.cdb then return end
+        if not (UnitOnTaxi and UnitOnTaxi("player")) then
+            if samples and #samples >= 8 then
+                table.sort(samples)
+                local s = samples[floor(#samples * 0.6) + 1]
+                if s >= 15 and s <= 80 and (not AM.cdb.flySpeed or math.abs(s - AM.cdb.flySpeed) > 0.5) then
+                    AM.cdb.flySpeed = floor(s * 10 + 0.5) / 10
+                    AM.Print(format("Learned your flight path speed: %d%% of normal. Flight times now use it.", floor(AM.cdb.flySpeed / FLY_SPEED * 100 + 0.5)))
+                    AM.Fire("settings")
+                end
+            end
+            last, samples = nil, nil
+            return
+        end
+        samples = samples or {}
+        local p, t = AM.PlayerPos(), GetTime()
+        if p and last and p.cont == last.cont then
+            local dt = t - last.t
+            local dx, dy = p.wx - last.wx, p.wy - last.wy
+            local v = dt > 0.5 and sqrt(dx * dx + dy * dy) / dt
+            if v and v > 5 and v < 100 then samples[#samples + 1] = v end
+        end
+        if p then last = { cont = p.cont, wx = p.wx, wy = p.wy, t = t } else last = nil end
+    end)
+end
 
 -- Remember the fastest ground mount speed seen, so "Auto" matches your real mount.
 C_Timer.NewTicker(2, function()
